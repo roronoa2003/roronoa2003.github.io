@@ -1,0 +1,6 @@
+import {open,ready,helpers} from './h.mjs';
+const {p,errs,close}=await open({q:1,w:600,h:700,init:helpers});await ready(p);
+await p.evaluate(async()=>{const G=__at;G.pick=['mars','pluto'];await G.begin('training');G.manual=true;document.querySelector('#load').hidden=true;document.querySelector('#hud').style.display='none';for(const q of['.say','.tip']){const s=document.querySelector(q);if(s)s.style.display='none'}tk(60);window.bk=(i,o)=>{const G=__at,a=G.w.f[i];G.camera=()=>{};const s=a.yaw+o;G.cam.position.set(a.pos.x+Math.sin(s)*4,1.5,a.pos.z+Math.cos(s)*4);G.cam.fov=36;G.cam.updateProjectionMatrix();G.cam.lookAt(a.pos.x,1,a.pos.z);tk(1)}});
+let k=0;for(const i of[0,1])for(const o of[3.14,2.2]){await p.evaluate(([i,o])=>bk(i,o),[i,o]);await p.screenshot({path:`/tmp/bk${k++}.png`})}
+console.log(await p.evaluate(()=>{const c=__at.v[0].cape,P=c.p,o=[];for(let j=0;j<c.r;j+=3)o.push([8].map(i=>[0,1,2].map(e=>+P[(j*c.c+i)*3+e].toFixed(2))));const r=__at.v[0].rig,m=r.meta;return JSON.stringify({o,pos:__at.w.f[0].pos,yaw:__at.w.f[0].yaw,back:m.back,sh:m.shoulder,rest2:r.rest[2]})}));
+console.log([...new Set(errs)].filter(e=>!/ReadPixels/.test(e)).slice(0,5).join('\n')||'clean');await close();

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+shots/
+blend/
+desktop/app/game/
+desktop/build/
+desktop/out/
+desktop/zips/
+tools/trailer.run.mjs

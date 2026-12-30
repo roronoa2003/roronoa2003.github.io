@@ -1,0 +1,2 @@
+import {build} from 'esbuild';import fs from 'fs';const Z={};for(const n of['Mac-Apple-Silicon','Mac-Intel','Windows']){const f=`/home/claude/desk/out/Wrath-of-the-Gods-${n}.zip`;Z[n]=fs.existsSync(f)?Math.round(fs.statSync(f).size/1e6):0}
+await build({entryPoints:['src/site.js'],bundle:true,minify:true,format:'esm',outfile:'pub/site.js',define:{__SIZES__:JSON.stringify(Z)},legalComments:'none',alias:{'three/addons':'three/examples/jsm'}});console.log((fs.statSync('pub/site.js').size/1e3|0)+' KB');

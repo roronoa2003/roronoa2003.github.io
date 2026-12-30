@@ -1,0 +1,4 @@
+import fs from 'fs';import {open,ready,helpers} from './h.mjs';
+const src=fs.readFileSync(new URL('./pad.mjs',import.meta.url),'utf8');const mock=eval(src.match(/const mock=(`[\s\S]*?`);/)[1]);
+const {p,close}=await open({q:0,w:320,h:200,init:helpers+mock});await ready(p);
+console.log(await p.evaluate(async()=>{const G=__at;G.manual=true;G.pick=['mars','jupiter'];__add('Xbox a');__add('Xbox b');await G.begin('two');const o=[];const t=n=>{for(let i=0;i<n;i++)G.tick(1/60)};t(30);const f=G.w.f;const q=()=>f.map(a=>[a.st,+a.pos.x.toFixed(2),+a.pos.y.toFixed(2),+a.pos.z.toFixed(2)].join());o.push(q());__p[1].axes=[0,-1,0,0];t(50);o.push('p2 stick',q());__p[1].axes=[0,0,0,0];t(30);__p[0].buttons[0]={pressed:true,value:1};t(6);o.push('p1 A',q());__p[0].buttons[0]={pressed:false,value:0};t(120);__p.pop();t(3);__p[0].axes=[0,-1,0,0];G.paused&&G.togglePause();const a=q();t(50);o.push('one pad in two-player',a,q(),G.paused);return JSON.stringify(o)}));await close();

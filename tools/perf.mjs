@@ -1,0 +1,4 @@
+// processor cost per frame (simulation, animation, cloth, ragdoll, rubble) and draw statistics; GPU time cannot be judged on a software renderer
+import {open,ready,helpers} from './h.mjs';
+const {p,close}=await open({q:2,w:640,h:360,init:helpers});await ready(p);
+console.log(await p.evaluate(async()=>{const G=__at;G.manual=true;G.demo=true;G.level=2;await G.begin('cpu');const t=[];let n=0;while(G.state==='fight'&&n++<1500){const a=performance.now();G.tick(1/60);t.push(performance.now()-a)}t.sort((a,b)=>a-b);const R=G.r;R.info.autoReset=false;R.info.reset();tk(1);return JSON.stringify({frames:t.length,median_ms:+t[t.length>>1].toFixed(2),p95:+t[Math.floor(t.length*.95)].toFixed(2),p99:+t[Math.floor(t.length*.99)].toFixed(2),drawCalls:R.info.render.calls,triangles:R.info.render.triangles,textures:R.info.memory.textures})}));await close();

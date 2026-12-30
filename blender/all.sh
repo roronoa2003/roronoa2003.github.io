@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; for g in jupiter neptune pluto mars mercury vulcan diana minerva; do python3 build_god.py $g 2>&1 | grep -E 'exported|Error|EMPTY'; done; cd ..; node tools/quant.mjs public/figures/*.glb; echo ALLDONE

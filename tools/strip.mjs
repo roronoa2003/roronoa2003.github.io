@@ -1,0 +1,6 @@
+import {open,ready,helpers} from './h.mjs';
+const [,,god='mars',act='light',n='1',tag='s',frames='34']=process.argv;
+const {p,errs,close}=await open({q:1,w:560,h:560,init:helpers});await ready(p);
+await p.evaluate(async g=>{const G=__at;G.pick=[g,'jupiter'];await G.begin('training');G.manual=true;document.querySelector('#load').hidden=true;document.querySelector('#hud').style.display='none';const s=document.querySelector('.say');if(s)s.style.display='none';const t=document.querySelector('.tip');if(t)t.style.display='none';tk(60);const[a,b]=G.w.f;a.pos.x=-1.4;a.pos.z=0;b.pos.x=1.0;b.pos.z=0;G.camera=()=>{};tk(90);G.cam.position.set(-.2,1.35,6.2);G.cam.fov=34;G.cam.updateProjectionMatrix();G.cam.lookAt(-.2,1.0,0)},god);
+let k=0;const seq=[];for(let i=0;i<+frames;i++){await p.evaluate(([i,act,n])=>{const G=__at;const o=G.inp.read;if(!G._r)G._r=G.inp.read.bind(G.inp);G.inp.read=(s,...r)=>{const x=G._r(s,...r);if(s===0&&(i===0||(+n>1&&i%9===0&&i/9<+n)))x[act]=true;return x};tk(1)},[i,act,n]);if(i%3===0){await p.screenshot({path:`/tmp/${tag}_${k}.png`});seq.push(k++)}}
+console.log(k,await p.evaluate(()=>JSON.stringify([__at.w.f[0].st,__at.w.f[1].hp])),[...new Set(errs)].filter(e=>!/ReadPixels/.test(e)).slice(0,5).join('\n')||'clean');await close();

@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {quantize,prune,dedup,weld,sparse} from '@gltf-transform/functions';import fs from 'fs';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
+for(const f of process.argv.slice(2)){const a=fs.statSync(f).size;const d=await io.read(f);const ex=d.getRoot().getAsset().extras;await d.transform(prune({keepAttributes:false,keepLeaves:true}),dedup(),weld(),sparse({ratio:.4}),quantize({quantizePosition:14,quantizeNormal:10,quantizeTexcoord:14,quantizeWeight:8}));await io.write(f,d);console.log(f,(a/1e6).toFixed(2),'->',(fs.statSync(f).size/1e6).toFixed(2),!!ex)}

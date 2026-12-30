@@ -1,0 +1,6 @@
+import {World,noInp,Fighter} from '../src/sim';import {CPU} from '../src/ai';import {GODS,LEVELS,GodId} from '../src/data';
+function match(a:GodId,b:GodId,la:number,lb:number,seed:number){const w=new World(a,b,seed*7919+13);w.infinite=false;w.time=90*60;const c=[new CPU(w,0,la),new CPU(w,1,lb)];let n=0;while(w.over<0&&n<90*60*2){w.step(c.map(x=>x.think()));w.ev.length=0;n++}for(const f of w.f)if(!isFinite(f.pos.x+f.pos.y+f.hp))throw Error('NaN');return{win:w.over,t:n/60,w}}
+const N=+(process.argv[2]??3);console.log('Level win rates over every pairing of gods');
+for(const [x,y] of [[0,1],[1,2],[2,3],[0,2],[1,3],[0,3]]){let win=0,n=0,T=0;for(const a of GODS)for(const b of GODS)for(let s=0;s<N;s++){const r=match(a,b,s&1?x:y,s&1?y:x,s*97+n);n++;T+=r.t;if((r.win===0)===!(s&1))win++}console.log(LEVELS[y].name.padEnd(9),'beats',LEVELS[x].name.padEnd(9),(win/n*100).toFixed(1)+'%',`(${n} fights, ${(T/n).toFixed(0)}s avg)`)}
+const W:Record<string,number[]>={};const st:Record<string,number>={};for(const a of GODS)W[a]=[0,0];for(const a of GODS)for(const b of GODS)if(a!==b)for(let s=0;s<N*2;s++){const r=match(a,b,2,2,s*31+GODS.indexOf(a)*77+GODS.indexOf(b)*5);W[a][1]++;W[b][1]++;W[r.win?b:a][0]++}
+console.log('God win rates at Demigod level');for(const g of GODS)console.log(g.padEnd(9),(W[g][0]/W[g][1]*100).toFixed(1)+'%');
