@@ -1,0 +1,98 @@
+{
+ "Mac-Apple-Silicon": {
+  "name": "Wrath-of-the-Gods-Mac-Apple-Silicon.zip",
+  "size": 202040562,
+  "sha256": "f53f64deddfa1390a95536a1a39f6c975fde5f06d50b2d5f000bff365db98030",
+  "parts": [
+   [
+    "Mac-Apple-Silicon.1.bin",
+    48000000,
+    "ed00afe22140641a5d567b4a3e2dc1e9ce9dbc26b9fcf38deca44080dc02f392"
+   ],
+   [
+    "Mac-Apple-Silicon.2.bin",
+    48000000,
+    "787042f5d2ae28e93511a4836761cb7dde464a83e3366ccaa89d0e876711ea0f"
+   ],
+   [
+    "Mac-Apple-Silicon.3.bin",
+    48000000,
+    "3aab5168d9da9e1270044c1d876b20f9d018ca23d9ca3b578b50600b2f056b9c"
+   ],
+   [
+    "Mac-Apple-Silicon.4.bin",
+    48000000,
+    "df0e482563d2bb7400c5433b7d18e3dc01e4bd0a65db8eedb61e95d9ed8ef078"
+   ],
+   [
+    "Mac-Apple-Silicon.5.bin",
+    10040562,
+    "5f58fe1690ca145837856506962b42da0ee7f1cf936acca1746d177881368f43"
+   ]
+  ]
+ },
+ "Mac-Intel": {
+  "name": "Wrath-of-the-Gods-Mac-Intel.zip",
+  "size": 208539550,
+  "sha256": "d8e9c1d3d4d34a59ceb6c67e8c4e2b4b49bdf8eee196b14789b7dfbaa182f308",
+  "parts": [
+   [
+    "Mac-Intel.1.bin",
+    48000000,
+    "35773afa9c2ad12e24a5ef04a1f68ccabbfa738be1eac3cbe23f972677d015a3"
+   ],
+   [
+    "Mac-Intel.2.bin",
+    48000000,
+    "b6a9ad14a12376fbe332f514306944ce780dc086245d3184ed3c6ccffe2e96c7"
+   ],
+   [
+    "Mac-Intel.3.bin",
+    48000000,
+    "10c0f7d3ae5ebd49476683a4d36a2c277d095d4ebd0ab3cee124ac3e7c602683"
+   ],
+   [
+    "Mac-Intel.4.bin",
+    48000000,
+    "db23652f3dbf14c2c8f154f33db16190faeb284a6a9cc1145d61d5d558d0e582"
+   ],
+   [
+    "Mac-Intel.5.bin",
+    16539550,
+    "3f9b0dfaf5143a496996369df577ef1cf6f3eb3a69aed27c270855b7addcc789"
+   ]
+  ]
+ },
+ "Windows": {
+  "name": "Wrath-of-the-Gods-Windows.zip",
+  "size": 226169214,
+  "sha256": "0808f6c22fe7dbd6e9fb44423ff2771d05b18217fe12ee3a6c3d863537c1a1b9",
+  "parts": [
+   [
+    "Windows.1.bin",
+    48000000,
+    "94a64d35eee1cf233d9f25ece129e8297d2d5dbcd70bf1c7b6b32e7036fe8648"
+   ],
+   [
+    "Windows.2.bin",
+    48000000,
+    "a7ed6f9e6a19016ee89ea531e6874cb29aa733be17924253b65f30c2ad4b9412"
+   ],
+   [
+    "Windows.3.bin",
+    48000000,
+    "ee7c93a93cbec5fcd862069e53b685706054fd835bc4a57196065037fde61ced"
+   ],
+   [
+    "Windows.4.bin",
+    48000000,
+    "12019d1e9afbc78b28fa39aa922042a1612e0a7c31a526dd8cd6f915d7ab859a"
+   ],
+   [
+    "Windows.5.bin",
+    34169214,
+    "ae86f1c0423123d107807eb2e815be4744d40187f64dfc3323a99f88756c6436"
+   ]
+  ]
+ }
+}

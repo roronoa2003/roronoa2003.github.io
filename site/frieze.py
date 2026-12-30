@@ -29,3 +29,8 @@ rng=np.random.default_rng(2);nz=cv2.GaussianBlur(np.tile(rng.normal(size=(H,W//2
 base=np.broadcast_to(CL,(H,W,3)).copy();fig=BK*(1-red[...,None])+RD*red[...,None];fig=fig*(1-line[...,None]*.92)+CL*line[...,None]*.92;o=base*(1-ink[...,None])+fig*ink[...,None]+nz[...,None]*.45
 Image.fromarray(o.clip(0,255).astype('u1')).save('pub/media/frieze.webp',quality=82,method=6)
 im=Image.open('pub/media/frieze.webp');O=Image.new('RGB',(2240,1400));O.paste(im.crop((0,0,2400,700)).resize((2240,653)),(0,0));O.paste(im.crop((2400,0,4800,700)).resize((2240,653)),(0,700));O.resize((1600,1000)).save('/tmp/fz.jpg',quality=88)
+
+o2=np.broadcast_to(BK,(H,W,3))*(1-ink[...,None])+(CL*(1-line[...,None])+BK*line[...,None]*1.0)*ink[...,None]+nz[...,None]*.3
+Image.fromarray(o2.clip(0,255).astype('u1')).save('pub/media/frieze-red.webp',quality=82,method=6)
+g=np.tile(rng.normal(size=(256,256)),(3,3));gr=(cv2.GaussianBlur(g.astype('f4'),(0,0),.8)*5+cv2.GaussianBlur(g.astype('f4'),(0,0),22)*150)[256:512,256:512]
+Image.fromarray((CL+gr[...,None]).clip(0,255).astype('u1')).save('pub/tex/clay.webp',quality=88)

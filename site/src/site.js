@@ -1,5 +1,5 @@
 import {Temple} from './scene.js';import {norm,padName} from '/home/claude/aftertide/src/input.ts';
-const REL='https://github.com/roronoa2003/roronoa2003.github.io/releases/download/wrath-of-the-gods-1.0/',SIZE=__SIZES__;
+const DL=__DL__,RAW='https://raw.githubusercontent.com/roronoa2003/roronoa2003.github.io/wrath-of-the-gods-downloads/';
 const G=[
 {id:'jupiter',name:'Jupiter',gr:'Ζεύς',title:'King of the high air',line:'Block him and he gives part of the blow back.',col:0x8fc4ff,sky:'storm',p:['Bolt Javelin','a straight throw of lightning'],e:['Skyfall','three strikes walk onto the foe'],u:'The Sky Comes Down'},
 {id:'neptune',name:'Neptune',gr:'Ποσειδῶν',title:'Shaker of the sea floor',line:'Holds space with water, then breaks the ground.',col:0x37d6d0,sky:'day',p:['Tidal Crest','a breaking wave rolls forward'],e:['Maelstrom','a whirlpool drags the foe in and throws them'],u:'Leviathan Tide'},
@@ -12,7 +12,13 @@ const G=[
 const $=q=>document.querySelector(q),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* downloads */
 const ua=navigator.userAgent,phone=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),os=phone?'':/Windows/.test(ua)?'win':/Mac/.test(ua)?'arm':'';
-document.querySelectorAll('[data-f]').forEach(a=>{const f=`Wrath-of-the-Gods-${a.dataset.f}.zip`;a.href=REL+f;a.closest('li').querySelector('[data-s]').textContent=`${SIZE[a.dataset.f]} MB zip`});
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),kept={};let busy=0;addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+/* each app is stored in pieces; fetch them, check each one, join them and save one zip */
+async function piece([n,size,sum],tick){let err;for(let go=0;go<4;go++){let got=0;try{const r=await fetch(RAW+n,go?{cache:'reload'}:{});if(!r.ok)throw Error('status '+r.status);const rd=r.body.getReader(),buf=new Uint8Array(size);for(;;){const{done,value}=await rd.read();if(done)break;if(got+value.length>size)throw Error('too long');buf.set(value,got);got+=value.length;tick(value.length)}if(got!==size)throw Error('cut short');if(crypto.subtle&&hex(await crypto.subtle.digest('SHA-256',buf))!==sum)throw Error('damaged');return new Blob([buf])}catch(e){err=e;tick(-got);await new Promise(r=>setTimeout(r,800*2**go))}}throw err}
+document.querySelectorAll('[data-f]').forEach(b=>{const d=DL[b.dataset.f],s=b.closest('li').querySelector('[data-s]'),pr=b.closest('li').querySelector('progress'),label=b.textContent,mb=n=>Math.round(n/1e6);s.textContent=`${mb(d.size)} MB zip`;
+ b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;busy++;const save=blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+  try{let z=kept[d.name];if(!z){pr.hidden=false;pr.max=d.size;pr.value=0;b.textContent='Downloading';let n=0,last=0;const tick=k=>{n+=k;pr.value=n;const t=performance.now();if(t-last>200){last=t;s.textContent=`${mb(n)} of ${mb(d.size)} MB. Keep this page open.`}};const out=new Array(d.parts.length);let i=0;await Promise.all([0,1].map(async()=>{while(i<d.parts.length){const q=i++;out[q]=await piece(d.parts[q],tick)}}));z=kept[d.name]=new Blob(out,{type:'application/zip'});if(z.size!==d.size)throw Error('size')}
+   save(z);s.textContent=`Saved to your downloads folder as ${d.name}.`;b.textContent='Save again'}catch(e){console.warn(e);s.textContent='The download stopped. Check your connection, then press the button to try again.';b.textContent=label}pr.hidden=true;b.disabled=false;busy--})});
 const mark=o=>{document.querySelectorAll('.files li').forEach(l=>l.classList.toggle('yours',l.dataset.os===o||!o))};mark(os);
 const best=o=>{if(!o)return;const w=o==='win';$('#best').href='#download';$('#best').textContent=w?'Download for Windows':'Download for Mac'};best(os);if(phone)$('#bestNote').textContent='Free, for Mac and Windows. Open this page on your computer to download it.';
 if(os==='arm')try{const g=document.createElement('canvas').getContext('webgl'),x=g?.getExtension('WEBGL_debug_renderer_info');const n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';if(/Intel|AMD|Radeon|NVIDIA/i.test(n))mark('intel');g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
@@ -24,15 +30,16 @@ const pads=()=>{const list=[...(navigator.getGamepads?.()??[])].filter(p=>p&&p.c
  document.querySelectorAll('#padRows tr').forEach(r=>{const b=r.dataset.b;r.classList.toggle('lit',b==='L'?Math.hypot(n.a[0],n.a[1])>.35:b==='R'?Math.hypot(n.a[2],n.a[3])>.35:!!n.b[+b])})};
 /* the walk through the temple */
 const hero=$('#hero'),gods=$('#gods'),dl=$('#download'),card=$('#card'),ringEl=$('#ring'),pin=gods.querySelector('.pin');ringEl.innerHTML=G.map((g,i)=>`<button data-i="${i}" aria-pressed="false">${g.name}</button>`).join('');
-let shown=-1,timer=0;const fill=i=>{const g=G[i];$('#gGreek').textContent=g.gr;$('#gName').textContent=g.name;$('#gTitle').textContent=g.title;$('#gLine').textContent=g.line;$('#gPow').innerHTML=[g.p,g.e].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')+`<div><dt>Ultimate</dt><dd>${g.u}</dd></div>`;$('#bPower').textContent=`Show ${g.p[0]}`;card.classList.remove('out')};
-const show=i=>{if(i===shown)return;const first=shown<0;shown=i;ringEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));clearTimeout(timer);if(first||still)fill(i);else{card.classList.add('out');timer=setTimeout(()=>fill(i),240)}};show(0);
+let tm,shown=-1,timer=0;const fill=i=>{const g=G[i];$('#gGreek').textContent=g.gr;$('#gName').textContent=g.name;$('#gTitle').textContent=g.title;$('#gLine').textContent=g.line;$('#gPow').innerHTML=[g.p,g.e].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')+`<div><dt>Ultimate</dt><dd>${g.u}</dd></div>`;$('#bPower').textContent=`Show ${g.p[0]}`;card.classList.remove('out')};
+const show=i=>{if(i===shown)return;const first=shown<0;shown=i;if(tm&&tm.colT)tm.col=Math.min(tm.col,0);ringEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));clearTimeout(timer);if(first||still)fill(i);else{card.classList.add('out');timer=setTimeout(()=>fill(i),240)}};show(0);
 const step=()=>(gods.offsetHeight-innerHeight)/8.6,toGod=i=>scrollTo({top:gods.offsetTop+step()*(i+.12),behavior:still?'auto':'smooth'});ringEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)toGod(+b.dataset.i)});
 document.querySelectorAll('a[href="#gods"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toGod(0);history.replaceState(null,'','#gods')}));
 const where=()=>{const y=scrollY,H=innerHeight;if(y<gods.offsetTop){return{part:0,k:y/gods.offsetTop,i:y>gods.offsetTop*.62?0:-1,sky:y>gods.offsetTop*.5?G[0].sky:'day'}}const r=(y-gods.offsetTop)/step();if(r<7.5){const i=Math.min(7,Math.round(r));return{part:1,ring:r,i,sky:G[i].sky}}if(y<gods.offsetTop+gods.offsetHeight-H*.02)return{part:2,k:(r-7.5)/1.1,i:7,sky:G[7].sky};const d=dl.offsetTop-H,k=(y-d)/(dl.offsetHeight+H);return k<0?{part:2,k:1,i:-1,sky:'moon',hid:y>gods.offsetTop+gods.offsetHeight+80}:{part:3,k,i:-1,sky:'moon',hid:k>1}};
-let tm,last=0;const bar=$('.bar');
+let last=0;const bar=$('.bar');
 try{if(/[?&]no3d/.test(location.search))throw 0;tm=new Temple($('#temple'),G,phone?.8:1);window.__site={tm,G,where}}catch(e){document.body.classList.add('flat')}
 const ready=new Set();
 if(tm){(async()=>{for(const i of[0,1,7,2,6,3,5,4]){try{await tm.load(i);ready.add(i)}catch(e){console.error('figure '+G[i].id,e)}if(i===0)go()}})();setTimeout(()=>go(),2500);
+ const bc=$('#bColour'),setC=v=>{tm.colT=v?1:0;bc.setAttribute('aria-pressed',!!v);bc.textContent=v?'Back to clay':'Bring to life'};bc.onclick=()=>setC(!tm.colT);tm.uncolour=()=>setC(0);
  $('#bStrike').onclick=()=>tm.do(shown,'strike');$('#bPower').onclick=()=>tm.do(shown,'power');
  let px=0,id=null,vx=0;pin.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.card'))return;id=e.pointerId;px=e.clientX;tm.drag=true;pin.classList.add('drag');try{pin.setPointerCapture(id)}catch{}});pin.addEventListener('pointermove',e=>{tm.look.x=(e.clientX/innerWidth-.5)*(still?0:1);tm.look.y=(.5-e.clientY/innerHeight)*(still?0:1);if(e.pointerId!==id)return;const d=(e.clientX-px)*.0085;px=e.clientX;tm.spin+=d;tm.spinV=d*55;$('#drag').style.opacity=0});const up=()=>{id=null;tm.drag=false;pin.classList.remove('drag')};pin.addEventListener('pointerup',up);pin.addEventListener('pointercancel',up);
  addEventListener('resize',()=>tm.resize())}else{$('#card .acts').hidden=true;$('#drag').hidden=true}
@@ -42,4 +49,4 @@ let slow=0,padT=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min
  if(!tm||w.hid||document.hidden||window.__hold)return;tm.setSky(w.sky);tm.frame(dt,tm.pose(w.part,w.k??0,w.ring??0),w.i,still||!loop.n);loop.n=(loop.n??0)+1;
  if(loop.n>60){slow=slow*.97+dt*.03;if(slow>.030&&tm.dpr>.7){tm.dpr=Math.max(.7,tm.dpr*.85);tm.resize();slow=.016}}}requestAnimationFrame(loop);
 /* the vase band moves by exactly one picture, so it never jumps */
-const fr=$('.frieze div'),im=new Image();im.onload=()=>{const f=()=>fr.style.setProperty('--fw',im.naturalWidth*fr.offsetHeight/im.naturalHeight+'px');f();addEventListener('resize',f)};im.src='media/frieze.webp';
+const fr=$('.frieze div'),im=new Image();im.onload=()=>{const f=()=>document.documentElement.style.setProperty('--fw',im.naturalWidth*fr.offsetHeight/im.naturalHeight+'px');f();addEventListener('resize',f)};im.src='media/frieze.webp';
