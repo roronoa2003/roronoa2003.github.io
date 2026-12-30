@@ -9,13 +9,13 @@ import {U} from './gfx';
 import {runGates} from './gates';
 export interface UltCtx{w:World;a:FighterView;b:FighterView;fx:FX;ar:Arena;A:T.Vector3;B:T.Vector3;d:T.Vector3;r:T.Vector3;cam:{p:T.Vector3;t:T.Vector3;fov:number};post:any;shake:(k:number)=>void;sfx:(n:string,v?:number)=>void;st:any;tmp:T.Object3D[];host?:Host[];boom?:(n:number)=>void}
 /** a god who appears in someone else's ultimate */
-export interface Host{v:FighterView;f:any;fade:number;px:number;py:number;pz:number;yaw:number;ov:any}
+export interface Host{v:FighterView;f:any;fade:number;px:number;py:number;pz:number;yaw:number;ov:any;sp:T.Vector3[]|null}
 const L=T.MathUtils.lerp,ss=T.MathUtils.smoothstep;const at=(c:UltCtx,q:T.Vector3,f:number,s:number,u:number)=>q.clone().addScaledVector(c.d,f).addScaledVector(c.r,s).add(V(0,u,0));
 const pose=(v:FighterView,c:string,t:number,loop=false,sw=0)=>{v.override={c,t,loop};v.swing=sw};
 const keep=(c:UltCtx,o:T.Object3D)=>{c.fx.g.add(o);c.tmp.push(o);return o};
 function shot(c:UltCtx,p:T.Vector3,t:T.Vector3,fov=42){p.y=Math.max(p.y,.5);c.cam.p.copy(p);c.cam.t.copy(t);c.cam.fov=fov}
 export function beginUlt(w:World,a:FighterView,b:FighterView,fx:FX,ar:Arena,post:any,shake:any,sfx:any):UltCtx{const f=w.f[w.ultBy],o=w.f[1-w.ultBy];const A=V(f.pos.x,f.pos.y,f.pos.z),B=V(o.pos.x,o.pos.y,o.pos.z);const d=B.clone().sub(A).setY(0);if(d.length()<.1)d.set(0,0,1);let D=T.MathUtils.clamp(d.length(),3.4,6.5);d.normalize();let base=Math.min(A.y,B.y);if(base>14)base=14;if(w.gates){base=0;D=5.4}const m=A.clone().add(B).multiplyScalar(.5);const ml=Math.hypot(m.x,m.z),far=w.gates?3:8;if(ml>far){m.x*=far/ml;m.z*=far/ml}A.copy(m).addScaledVector(d,-D/2).setY(base);B.copy(m).addScaledVector(d,D/2).setY(base);const c:UltCtx={w,a,b,fx,ar,A,B,d,r:V(d.z,0,-d.x),cam:{p:V(),t:V(),fov:42},post,shake,sfx,st:{base},tmp:[]};c.st.F=f;c.st.O=o;c.boom=n=>smash(c,n);return c}
-export function endUlt(c:UltCtx){for(const o of c.tmp)c.fx.g.remove(o);for(const h of c.host??[]){h.fade=0;h.v.override=null}c.a.override=c.b.override=null;c.a.swing=0;c.post.uGray.value=0;c.a.hidden=c.b.hidden=false;c.a.root.visible=c.b.root.visible=true;c.a.spin=0}
+export function endUlt(c:UltCtx){for(const o of c.tmp)c.fx.g.remove(o);for(const h of c.host??[]){h.fade=0;h.v.override=null;h.v.stage=null}c.a.override=c.b.override=null;c.a.swing=0;c.post.uGray.value=0;c.a.hidden=c.b.hidden=false;c.a.root.visible=c.b.root.visible=true;c.a.spin=0}
 const put=(f:any,p:T.Vector3)=>{f.pos.x=p.x;f.pos.y=p.y;f.pos.z=p.z};
 const disc=(c:UltCtx,col:number,s:number,i=1.5)=>{const m=runeMat(col,i);const q=new T.Mesh(flat(),m);q.position.set(c.B.x,c.st.base+.08,c.B.z);q.scale.setScalar(s);keep(c,q);return m};
 const wpn=(v:FighterView,k:number,left=false)=>{const w=v.fx.weapon(v.slot,left)??new T.Group();w.scale.multiplyScalar(k);return w};

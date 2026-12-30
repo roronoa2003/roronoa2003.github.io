@@ -1,5 +1,5 @@
 import {Temple} from './scene.js';import {norm,padName} from '/home/claude/aftertide/src/input.ts';
-const DL=__DL__,RAW='https://raw.githubusercontent.com/roronoa2003/roronoa2003.github.io/wrath-of-the-gods-downloads-1.1/';
+const DL=__DL__,RAW='https://raw.githubusercontent.com/roronoa2003/roronoa2003.github.io/wrath-of-the-gods-downloads-1.2/';
 const G=[
 {id:'jupiter',name:'Jupiter',gr:'Ζεύς',title:'King of the high air',line:'Block him and he gives part of the blow back.',col:0x8fc4ff,sky:'storm',p:['Bolt Javelin','a straight throw of lightning'],e:['Skyfall','three strikes walk onto the foe'],u:'The Sky Comes Down'},
 {id:'neptune',name:'Neptune',gr:'Ποσειδῶν',title:'Shaker of the sea floor',line:'Holds space with water, then breaks the ground.',col:0x37d6d0,sky:'day',p:['Tidal Crest','a breaking wave rolls forward'],e:['Maelstrom','a whirlpool drags the foe in and throws them'],u:'Leviathan Tide'},
