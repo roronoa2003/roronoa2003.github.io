@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrath of the Gods, a 3D arena fighter for Mac and Windows</title>
+<meta name="description" content="Eight gods, one ruined plaza, and nothing left standing. Free 3D arena fighter to download for Mac and Windows.">
+<meta property="og:title" content="Wrath of the Gods"><meta property="og:description" content="Eight gods, one ruined plaza, and nothing left standing. Free for Mac and Windows."><meta property="og:type" content="website"><meta property="og:url" content="https://www.rohaniyer.com/wrath-of-zeus/"><meta property="og:image" content="https://www.rohaniyer.com/wrath-of-zeus/media/poster.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f3a4c"><link rel="icon" href="tex/icon.png"><link rel="canonical" href="https://www.rohaniyer.com/wrath-of-zeus/">
+<link rel="preload" href="fonts/gfs-neohellenic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#download">Skip to download</a>
+<canvas id="temple" aria-hidden="true"></canvas>
+<header class="bar"><a class="home" href="#top">Wrath of the Gods</a><nav aria-label="Page"><a href="#gods">The gods</a><a href="#trailer">Trailer</a><a href="#controllers">Controllers</a><a href="#download" class="get">Download</a></nav></header>
+<main id="top">
+ <section class="hero" id="hero"><div class="pin"><div class="words">
+  <h1>Wrath of the Gods</h1>
+  <p>Eight gods share one marble plaza over the sea. They fight on the ground, in the air and through the walls until one is left.</p>
+  <div class="acts"><a class="btn main" id="best" href="#download">Download the game</a><a class="btn" href="#trailer">Watch the trailer</a></div>
+  <p class="small" id="bestNote">Free, for Mac and Windows. It runs on your own computer, not in the browser.</p>
+ </div></div></section>
+ <section class="gods" id="gods" aria-label="The eight gods"><div class="pin">
+  <div class="card" id="card" aria-live="polite"><p class="greek" id="gGreek" lang="el"></p><h2 id="gName"></h2><p class="title" id="gTitle"></p><p id="gLine"></p>
+   <dl id="gPow"></dl>
+   <div class="acts"><button class="btn" id="bStrike">Show a strike</button><button class="btn" id="bPower"></button></div></div>
+  <p class="drag" id="drag">Drag to turn the figure</p>
+  <div class="ring" id="ring" role="group" aria-label="Choose a god"></div>
+ </div></section>
+ <div class="frieze" role="img" aria-label="The eight gods in procession, painted in black on clay as on a Greek vase"><div></div></div>
+ <section class="trailer" id="trailer"><div class="wrap">
+  <h2>See them fight</h2><p>Everything in this film was captured from the game: the figures, the moves, the water, the falling walls.</p>
+  <figure><video id="film" controls playsinline preload="none" poster="media/poster.jpg"><source src="media/trailer.mp4" type="video/mp4">Your browser cannot play this film. <a href="media/trailer.mp4">Download it instead</a>.</video></figure>
+ </div></section>
+ <section class="download" id="download"><div class="wrap">
+  <h2>Take it home</h2><p class="lead">Each download is one zip with the whole game inside. No account, no installer, no internet needed after that.</p>
+  <ul class="files">
+   <li data-os="arm"><h3>Mac with Apple silicon</h3><p>M1 or newer, macOS 13 or later</p><a class="btn main" data-f="Mac-Apple-Silicon">Download for Apple silicon</a><p class="small" data-s></p></li>
+   <li data-os="intel"><h3>Mac with Intel</h3><p>Older Macs, macOS 13 or later</p><a class="btn main" data-f="Mac-Intel">Download for Intel Mac</a><p class="small" data-s></p></li>
+   <li data-os="win"><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p><a class="btn main" data-f="Windows">Download for Windows</a><p class="small" data-s></p></li>
+  </ul>
+  <div class="help"><details><summary>Opening it the first time on a Mac</summary><ol><li>Unzip the download and drag Wrath of the Gods into Applications.</li><li>Open it. macOS will say it cannot check the app, because it is not registered with Apple.</li><li>Open System Settings, then Privacy &amp; Security. Scroll down and press Open Anyway. You only do this once.</li></ol><p>Not sure which Mac you have? Choose About This Mac from the Apple menu. “Chip: Apple” means Apple silicon.</p></details>
+  <details><summary>Opening it the first time on Windows</summary><ol><li>Right-click the zip and choose Extract All. The game will not start from inside the zip.</li><li>Open Wrath of the Gods.exe.</li><li>If Windows shows a blue box, press More info, then Run anyway. It appears because the app is not signed.</li></ol></details>
+  <details><summary>What computer do I need?</summary><p>The game draws with your own graphics chip, so a newer one looks better. On the Mac it was tested on, it ran at about 70 frames a second on High. On older laptops choose Medium or Low in Settings. You need about 1 GB of free space.</p></details></div>
+ </div></section>
+ <section class="pads" id="controllers"><div class="wrap">
+  <h2>Bring any controller</h2><p class="lead">Wired, USB dongle or Bluetooth: PlayStation, Xbox, Switch Pro and most unbranded pads. Two people can play with two pads, or one pad and the keyboard. Every button can be changed in Settings.</p>
+  <p class="test" id="padState" role="status">Connect a controller and press any button. The matching move lights up here.</p>
+  <table><thead><tr><th scope="col">Move</th><th scope="col" id="padHead">Xbox</th><th scope="col">Keyboard and mouse</th></tr></thead><tbody id="padRows"></tbody></table>
+ </div></section>
+</main>
+<footer><div class="wrap"><p>Made by <a href="https://www.rohaniyer.com/">Rohan Iyer</a>. Figures and moves on this page come from the game.</p><p class="small">Skies, rock scans: Poly Haven. Gravel, metal: cgbookcase. Base motions: Quaternius. Hands: MakeHuman. All CC0. Typeface: GFS Neohellenic, SIL Open Font License.</p></div></footer>
+<noscript><p class="ns">The 3D temple needs JavaScript. The downloads are on the <a href="https://github.com/roronoa2003/roronoa2003.github.io/releases">releases page</a>.</p></noscript>
+<script type="module" src="site.js"></script>
+</body>
+</html>
