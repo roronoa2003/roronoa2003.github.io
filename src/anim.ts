@@ -33,7 +33,7 @@ export class Rig{
  write(){for(let i=0;i<17;i++){const b=this.bones[i];b.quaternion.copy(this.pre[i]).multiply(this.L[i]).multiply(this.post[i]);if(i===0)b.position.copy(this.rp[0]).add(v1.copy(this.hip).applyQuaternion(this.pre[0]));else if(i===B.aL||i===B.aR){b.position.copy(this.rp[i]).add(v1.copy(this.sh[i===B.aL?0:1]).applyQuaternion(this.pre[i]))}}}
 }
 const ONEQ=new T.Quaternion();
-const RATE=[13,14,15,16,14, 26,32,32,26,32,32, 24,28,24,24,28,24],RANGE=[9,.80,.80,.70,.95, 2.5,2.6,1.35,2.5,2.6,1.35, 2.15,2.5,.95,2.15,2.5,.95];
+const RATE=[13,14,15,16,14, 26,32,32,26,32,32, 24,28,24,24,28,24],RANGE=[9,.80,.80,.70,.95, 2.5,2.6,1.35,2.5,2.6,1.35, 2.15,2.3,.86,2.15,2.3,.86];
 export class Spring{x=0;v=0;constructor(public k=180,public c=16){}/** fixed sub-steps: a slow frame must not make the spring overshoot and throw the body over */step(t:number,dt:number){const n=Math.max(1,Math.min(16,Math.ceil(dt*160))),h=dt/n;for(let i=0;i<n;i++){this.v+=((t-this.x)*this.k-this.v*this.c)*h;this.x+=this.v*h}if(!isFinite(this.x+this.v))this.x=this.v=0;return this.x}kick(v:number){this.v+=v}}
 export interface Cap{a:T.Vector3;b:T.Vector3;r:number;r2?:number}
 /** verlet sheet; closed = ring (skirt), otherwise a cape */

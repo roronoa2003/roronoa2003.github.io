@@ -1,0 +1,7 @@
+// films the Gates of Heaven as stills: node tools/gates.mjs foe sky frames...
+import {open,ready,helpers} from './h.mjs';const [,,foe='mars',sky='sunset',...fr]=process.argv;const {p,errs,close}=await open({q:2,w:640,h:360,init:helpers});await ready(p);
+await p.evaluate(async([foe,sky])=>{const G=__at;G.manual=true;G.setSky(sky);G.pick=['jupiter',foe];await G.begin('training');document.querySelector('#hud').style.visibility='hidden';G.override=I=>{for(const i of I)for(const k in i)i[k]=typeof i[k]==='number'?0:false};const w=G.w;w.f[0].pos={x:1,y:0,z:3};w.f[1].pos={x:0,y:0,z:-2};for(let i=0;i<20;i++)G.tick(1/60);w.f[0].sur=200;w.f[0].buf='ult';w.f[0].bufT=9;G.tick(1/60)},[foe,sky]);
+const L=(fr.length?fr.map(Number):[40,90,118,150,185,225,255,285,305,340,374,392,425,455,480,510,533,560,590,612,650,676]);
+for(const t of L){const o=await p.evaluate(t=>{const G=__at;while(G.w.ultT>=0&&G.w.ultT<t)G.tick(1/60);G.render(1/60);return[G.w.ultT,G.host.length,Math.round(G.w.f[1].hp),G.v[0].override?.c].join(' ')},t);await p.screenshot({path:`shots/gt_${t}.jpg`,type:'jpeg',quality:88});console.log(t,o)}
+console.log(await p.evaluate(()=>{const G=__at;for(let i=0;i<60;i++)G.tick(1/60);return 'after '+G.w.ultT+' '+G.w.f.map(f=>f.st+' '+f.pos.x.toFixed(1)+','+f.pos.y.toFixed(1)+','+f.pos.z.toFixed(1)).join(' | ')+' left '+G.host.filter(h=>h.v.root.visible).length}));
+console.log([...new Set(errs)].filter(e=>!/ReadPixels/.test(e)).slice(0,5).join('\n')||'clean');await close();

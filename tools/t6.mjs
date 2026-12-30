@@ -1,6 +1,6 @@
 // real keyboard and mouse events through Chrome, with the game's own clock running
 import {open,ready} from './h.mjs';
-const {p,errs,close}=await open({q:0,w:480,h:300});await ready(p);await p.waitForTimeout(1200);
+const {p,errs,close}=await open({qs:'&noprep=1',q:0,w:480,h:300});await ready(p);await p.waitForTimeout(1200);
 const R=[];const ck=(n,ok,x='')=>{R.push(ok);console.log(ok?'ok  ':'FAIL',n,x)};
 await p.click('button[data-m="training"]');await p.waitForTimeout(1500);await p.click('[data-g="mars"]');await p.waitForTimeout(800);await p.click('[data-a="go"]');await p.waitForFunction(()=>__at.state==='fight'&&__at.freezeT<=0&&!__at.busy,null,{timeout:90000});await p.waitForTimeout(500);
 const st=()=>p.evaluate(()=>{const f=__at.w.f[0];return{x:f.pos.x,y:f.pos.y,z:f.pos.z,st:f.st,fly:f.fly,locked:f.locked}});const seen=(re,ms=9000)=>p.waitForFunction(r=>__at.log.some(x=>new RegExp(r).test(x)),re,{timeout:ms,polling:60}).then(()=>true,()=>false);const reset=()=>p.evaluate(()=>{const w=__at.w;__at.log.length=0;w.ents=[];w.f.forEach((f,i)=>{f.set('idle');f.vel={x:0,y:0,z:0};f.pos={x:0,y:0,z:i?-1.2:1.2};f.fly=false;f.ground=true;f.buf='';f.invuln=0;f.hideT=0;f.juggle=0;f.formT=0;f.chain=0;f.lastAct=''});w.stop=0});

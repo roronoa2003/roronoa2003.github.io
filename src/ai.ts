@@ -8,7 +8,7 @@ export class Habits{ // variable-order (1..3) n-gram over player actions
  predict():{a:string;p:number}{for(let n=3;n>=1;n--){if(this.h.length<n)continue;const r=this.m.get(this.h.slice(-n).join('>'));if(!r)continue;let s=0,b='',bn=0;for(const k in r){s+=r[k];if(r[k]>bn){bn=r[k];b=k}}if(s>=(n===1?6:3))return{a:b,p:bn/s}}return{a:'',p:0}}
 }
 interface Snap{st:string;t:number;move:string;kind:string;pos:V3;air:boolean;s:number;seq:number}
-export class CPU{
+export class CPU{save=false;
  lv:Level; hist:Snap[]=[]; habits=new Habits(); plan='';planT=0; blockT=0; heavyT=0; strafe=1; seen=0; decided=-1; comboLeft=0; fc=0; lastSt=''; nav:((a:V3,b:V3)=>{x:number;z:number}|null)|null=null; style={range:1,air:.25};
  constructor(public w:World,public me:number,level:number){this.lv=LEVELS[level];(w.f[me] as any).cpuDmg=this.lv.dmg;const g=w.f[me].god.id;this.style.air={mercury:.4,diana:.35,jupiter:.3}[g as string]??.2}
  r(){return this.w.rnd()}
@@ -42,7 +42,7 @@ export class CPU{
     else if(L.special>.5&&c>=3&&f.spi>=f.god.q.cost&&q<.4)i.q=true; else if(L.special>.3&&f.move!.kind==='air'&&q>.72)i.heavy=true; else i.light=true}
    return i}
   // transformations and ultimates
-  if(f.sur>=100&&this.fc%20===0&&this.r()<L.special*.7&&(d<9)&&(o.st!=='block'||L.special<.5)){i.ult=true;return i}
+  if(f.sur<20)this.save=f.god.id==='jupiter'&&this.r()<.45;if(f.sur>=(this.save&&f.hp>f.max*.25?200:100)&&this.fc%20===0&&this.r()<L.special*.7&&(d<9)&&(o.st!=='block'||L.special<.5)){i.ult=true;return i}
   if(f.sur>=50&&f.sur<82&&f.formT<=0&&this.fc%40===0&&this.r()<L.special*.35&&d>3){i.form=true;return i}
   if(f.res>=50&&f.hp<f.max*.45&&d>5&&this.fc%30===0&&this.r()<L.recover*.5)i.resolve=true;
   // meet an airborne opponent in the air

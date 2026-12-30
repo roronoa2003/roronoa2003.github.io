@@ -37,3 +37,6 @@ export const LEVELS:Level[]=[
  {name:'Hero',react:17,block:.42,parry:.07,aggr:.58,combo:3,dmg:.88,learn:.3,special:.35,recover:.45,dodge:.14},
  {name:'Demigod',react:12,block:.66,parry:.20,aggr:.80,combo:5,dmg:1.0,learn:.65,special:.6,recover:.75,dodge:.26},
  {name:'Olympian',react:7,block:.85,parry:.42,aggr:.96,combo:8,dmg:1.12,learn:1,special:.85,recover:.95,dodge:.42}];
+
+/** Gates of Heaven: length and the frames its blows land on */
+export const GATE_LEN=690,GATE_BEATS=[300,314,328,342,356,372,404,530];

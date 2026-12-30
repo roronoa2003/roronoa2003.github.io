@@ -1,5 +1,5 @@
 // Deterministic 60 Hz fight simulation. No rendering code, so it also runs headless for balance tests.
-import {G,God,GodId,Move,Special} from './data';
+import {G,God,GodId,Move,Special,GATE_LEN,GATE_BEATS} from './data';
 export const DT=1/60, CEIL=24, RADIUS=16.6, SKIN=.02;
 export interface V3{x:number;y:number;z:number}
 export const v3=(x=0,y=0,z=0):V3=>({x,y,z});
@@ -10,10 +10,10 @@ export const noInp=():Inp=>({mx:0,mz:0,up:false,down:false,light:false,heavy:fal
 const NOI=noInp();
 export type State='idle'|'dash'|'attack'|'windup'|'cast'|'block'|'hit'|'launch'|'down'|'getup'|'break'|'clash'|'form'|'ult'|'victim'|'stone'|'held'|'chase'|'charge'|'land'|'dead'|'win'|'fall'|'parry'|'jump';
 export interface Ev{t:string;f?:number;p?:V3;d?:V3;v?:number;k?:string;id?:number}
-export interface Obs{x:number;z:number;r:number;h:number;alive:boolean;id:number}
+export interface Obs{x:number;z:number;r:number;h:number;alive:boolean;id:number;k?:'jar'|'stone'|'fire';x0?:number;z0?:number}
 export class Fighter{
- god:God; pos=v3(); vel=v3(); yaw=0; st:State='idle'; t=0; hp=1000; max=1000; sta=100; spi=60; res=0; sur=0; fly=false; ground=true; move:Move|null=null; spec:Special|null=null; hits=0; hitDone=false; chain=0; airChain=0; buf='';bufT=0; stun=0; comboN=0; comboDmg=0; lastHit=999; invuln=0; formT=0; hideT=0; bite=false; locked=true; dashDir=v3(); parryT=0; blockT=0; juggle=0; knocked=false; chargeT=0; bank=0; pitch=0; dmgMul=1; stoneT=0; heldT=0; flyB=0;safe=v3();prev={x:0,y:0,z:0,yaw:0};ghosts:{x:number;y:number;z:number;t:number;yaw:number}[]=[]; slot:number; track=true; canChase=0; moveIn=v3(); clashT=0; lastAct=''; wins=0; regenLock=0; dodged=false; freeze=0; wallT=0; stats={dealt:0,maxCombo:0,parries:0,hits:0};
- constructor(id:GodId,slot:number){this.god=G[id];this.slot=slot;this.max=this.hp=this.god.hp}
+ god:God; pos=v3(); vel=v3(); yaw=0; st:State='idle'; t=0; hp=1000; max=1000; sta=100; spi=60; res=0; sur=0; surMax=100; fly=false; ground=true; move:Move|null=null; spec:Special|null=null; hits=0; hitDone=false; chain=0; airChain=0; buf='';bufT=0; stun=0; comboN=0; comboDmg=0; lastHit=999; invuln=0; formT=0; hideT=0; bite=false; locked=true; dashDir=v3(); parryT=0; blockT=0; juggle=0; knocked=false; chargeT=0; bank=0; pitch=0; dmgMul=1; stoneT=0; heldT=0; flyB=0;safe=v3();prev={x:0,y:0,z:0,yaw:0};ghosts:{x:number;y:number;z:number;t:number;yaw:number}[]=[]; slot:number; track=true; canChase=0; moveIn=v3(); clashT=0; lastAct=''; wins=0; regenLock=0; dodged=false; freeze=0; wallT=0; stats={dealt:0,maxCombo:0,parries:0,hits:0};
+ constructor(id:GodId,slot:number){this.god=G[id];this.slot=slot;this.surMax=id==='jupiter'?200:100;this.max=this.hp=this.god.hp}
  set(s:State,stun=0){this.st=s;this.t=0;this.stun=stun;if(s!=='attack')this.move=null;if(s!=='cast')this.spec=null}
  get free(){return this.st==='idle'||this.st==='block'||this.st==='charge'||(this.st==='land'&&this.t>5)}
  get air(){return !this.ground}
@@ -22,7 +22,7 @@ export class Fighter{
 }
 export interface Ent{id:number;kind:string;own:number;p:V3;v:V3;r:number;h:number;t:number;life:number;dmg:number;hit:number;delay:number;tick:number;data:any;dead?:boolean}
 export class World{
- f:Fighter[]; ents:Ent[]=[]; ev:Ev[]=[]; obs:Obs[]=[]; stop=0; slow=0; frame=0; seed=1; nextId=1; ultT=-1; ultBy=0; ultLen=390; over=-1; training=false; time=99*60; infinite=true; groundY:(x:number,z:number)=>number=()=>0; beats:[number,number,string][]=[]; ultStart:V3[]=[]; blockedUlt=false;restores=0;
+ f:Fighter[]; ents:Ent[]=[]; ev:Ev[]=[]; obs:Obs[]=[]; stop=0; slow=0; frame=0; seed=1; nextId=1; ultT=-1; ultBy=0; ultLen=390;gates=false; over=-1; training=false; time=99*60; infinite=true; groundY:(x:number,z:number)=>number=()=>0; beats:[number,number,string][]=[]; ultStart:V3[]=[]; blockedUlt=false;restores=0;
  constructor(a:GodId,b:GodId,seed=1){this.f=[new Fighter(a,0),new Fighter(b,1)];this.seed=seed;this.reset()}
  reset(){const [a,b]=this.f;a.pos=v3(0,0,4.2);b.pos=v3(0,0,-4.2);a.yaw=Math.PI;b.yaw=0;for(const f of this.f){f.hp=f.max;f.sta=100;f.spi=60;f.vel=v3();f.set('idle');f.fly=false;f.ground=true;f.formT=f.hideT=f.juggle=f.comboN=0;f.ghosts=[];f.chain=0;f.invuln=0;f.knocked=false}this.ents=[];this.over=-1;this.ultT=-1;this.stop=0}
  rnd(){this.seed=(this.seed*1664525+1013904223)>>>0;return this.seed/4294967296}
@@ -46,7 +46,7 @@ export class World{
  act(f:Fighter,i:Inp):boolean{
   const o=this.foe(f),a=f.buf,s=f.god.set; if(!a)return false; const eat=()=>{f.buf='';f.bufT=0};
   const airborne=f.air;
-  if(a==='ult'&&f.sur>=100){eat();f.sur=0;this.beginUlt(f);return true}
+  if(a==='ult'&&f.sur>=100){eat();this.gates=f.god.id==='jupiter'&&f.sur>=200;f.sur=this.gates?0:f.sur-100;this.beginUlt(f);return true}
   if(a==='form'&&f.sur>=50&&f.formT<=0){eat();f.sur-=50;f.set('form');f.formT=15*60;f.invuln=46;this.emit('form',{f:f.slot,p:{...f.pos}});return true}
   if((a==='q'||a==='e')){const p=a==='q'?f.god.q:f.god.e;if(f.spi>=p.cost){eat();f.spi-=p.cost;f.set('cast');f.spec=p;this.sight(f);f.hitDone=false;f.chain=0;this.emit('cast',{f:f.slot,k:p.id});return true}}
   if(a==='dash'){const cost=f.god.id==='mercury'?8:16;if(f.sta>=cost){eat();f.sta-=cost;f.regenLock=20;
@@ -135,8 +135,11 @@ export class World{
    if(f.pos.y<=0){const imp=f.vel.y;f.pos.y=0;dy=0;if(!f.ground){f.ground=true;f.airChain=0;if(f.st==='idle'||f.st==='block'){if(f.fly&&(i.down||imp<-1))f.fly=false;if(imp<-3){f.set('land');this.emit('land',{f:f.slot,p:{...f.pos},v:-imp})}}}if(f.st!=='launch'&&f.st!=='fall')f.vel.y=0;if(f.fly&&f.st==='idle'&&i.up){f.pos.y=.02;f.vel.y=4}}else if(f.pos.y<.02&&dy<=0&&!f.fly&&f.st!=='launch'){f.pos.y=0;f.ground=true}else f.ground=false;
    if(f.pos.y>CEIL){f.pos.y=CEIL;dy=Math.min(dy,0);if(f.vel.y>0)f.vel.y=0}
    const r=hyp(f.pos.x,f.pos.z),lim=RADIUS+cl((f.pos.y-7.5)*2,0,8);
-   if(r>lim){const nx=f.pos.x/r,nz=f.pos.z/r,vn=f.vel.x*nx+f.vel.z*nz,dn=dx*nx+dz*nz;f.pos.x=nx*lim;f.pos.z=nz*lim;if(dn>0){dx-=nx*dn;dz-=nz*dn}if(vn>0){f.vel.x-=nx*vn;f.vel.z-=nz*vn;if((f.st==='launch'||f.st==='hit'||f.st==='fall')&&vn>6.5&&f.wallT<=0){this.wall(f,nx,nz,vn);return}}}
-   for(const b of this.obs){if(!b.alive||f.pos.y>b.h)continue;const ox=f.pos.x-b.x,oz=f.pos.z-b.z,d=hyp(ox,oz),q=b.r+.40+SKIN;if(d>=q)continue;const nx=d>1e-4?ox/d:1,nz=d>1e-4?oz/d:0,vn=-(f.vel.x*nx+f.vel.z*nz);if((f.st==='launch'||f.st==='hit')&&vn>7||f.st==='cast'&&f.spec?.id==='shield'){b.alive=false;this.emit('smash',{id:b.id,p:v3(b.x,f.pos.y+.6,b.z),d:v3(-nx,.2,-nz),v:vn});continue}
+   if(r>lim){const nx=f.pos.x/r,nz=f.pos.z/r,vn=f.vel.x*nx+f.vel.z*nz,dn=dx*nx+dz*nz;if((f.st==='dash'||f.st==='chase')&&vn>8&&f.wallT<=0&&f.pos.y<7){f.wallT=40;this.emit('smashp',{p:v3(nx*18.4,f.pos.y+1.1,nz*18.4),d:v3(nx,.2,nz),v:7,k:'rush'})}f.pos.x=nx*lim;f.pos.z=nz*lim;if(dn>0){dx-=nx*dn;dz-=nz*dn}if(vn>0){f.vel.x-=nx*vn;f.vel.z-=nz*vn;if((f.st==='launch'||f.st==='hit'||f.st==='fall')&&vn>6.5&&f.wallT<=0){this.wall(f,nx,nz,vn);return}}}
+   for(const b of this.obs){if(!b.alive||f.pos.y>b.h)continue;const ox=f.pos.x-b.x,oz=f.pos.z-b.z,d=hyp(ox,oz),q=b.r+.40+SKIN;if(d>=q)continue;const nx=d>1e-4?ox/d:1,nz=d>1e-4?oz/d:0,vn=-(f.vel.x*nx+f.vel.z*nz),K=b.k??'stone';
+    const thrown=f.st==='launch'||f.st==='hit'||f.st==='fall',rush=f.st==='dash'||f.st==='chase'||f.st==='cast'&&f.spec?.id==='shield';
+    if(thrown&&vn>5||rush&&vn>4||K==='jar'&&vn>2.4&&f.pos.y<b.h-.35||K==='fire'&&vn>4.4){b.alive=false;this.emit('smash',{id:b.id,p:v3(b.x,f.pos.y+.6,b.z),d:v3(-nx,.2,-nz),v:Math.max(6,vn)});if(K==='stone'&&!thrown){f.vel.x*=.55;f.vel.z*=.55}continue}
+    if(K==='stone'&&f.ground&&vn>.3&&f.pos.y<.4){ /* put a shoulder to it: the stone rolls, and it is heavy */const push=Math.min(vn*.42/60,q-d+.02),bx=b.x-nx*push,bz=b.z-nz*push;let free=hyp(bx,bz)<RADIUS-.1;for(const e of this.obs)if(e!==b&&e.alive&&hyp(e.x-bx,e.z-bz)<e.r+b.r)free=false;if(free){b.x=bx;b.z=bz;this.emit('roll',{id:b.id,p:v3(b.x,0,b.z),d:v3(-nx,0,-nz),v:push})}f.vel.x*=.90;f.vel.z*=.90}
     if(f.pos.y>b.h-.32&&f.vel.y<=0&&vn<2){f.pos.y=b.h;f.vel.y=Math.max(0,f.vel.y);continue} // step up
     f.pos.x=b.x+nx*q;f.pos.z=b.z+nz*q;const dn=-(dx*nx+dz*nz);if(dn>0){dx+=nx*dn;dz+=nz*dn}if(vn>0){f.vel.x+=nx*vn;f.vel.z+=nz*vn}}
    // an obstacle standing at the rim can push outward, so settle both constraints together
@@ -144,6 +147,8 @@ export class World{
   // wedged between two props: back out toward the middle of the plaza until clear
   if(f.pos.y<1.3)for(let k=0;k<24;k++){let hit=false;for(const b of this.obs)if(b.alive&&f.pos.y<=b.h-.32&&hyp(f.pos.x-b.x,f.pos.z-b.z)<b.r+.40){hit=true;break}if(!hit)break;const r=hyp(f.pos.x,f.pos.z)||1;f.pos.x*=1-.08/r;f.pos.z*=1-.08/r}
   if(!isFinite(f.pos.x+f.pos.y+f.pos.z+f.vel.x+f.vel.y+f.vel.z)||f.pos.y<-.05){f.pos={...f.safe};f.vel=v3();f.ground=true;this.restores++}else if(f.ground)f.safe={...f.pos};void x0;void y0;void z0}
+ /** a swing breaks what stands in its way: jars to any blow, stone and braziers to a heavy one */
+ strikeProps(f:Fighter){if(!this.active(f)||!this.obs.length||f.pos.y>1.6)return;const m=f.move!,big=m.kind!=='light'&&m.kind!=='air',sx=Math.sin(f.yaw),cz=Math.cos(f.yaw);for(const b of this.obs){if(!b.alive||!big&&b.k!=='jar')continue;const x=b.x-f.pos.x,z=b.z-f.pos.z,d=hyp(x,z);if(d>2.0+b.r||(x*sx+z*cz)<d*.45)continue;b.alive=false;this.emit('smash',{id:b.id,p:v3(b.x,f.pos.y+.6,b.z),d:v3(x/(d||1),.3,z/(d||1)),v:big?9:6})}}
  wall(f:Fighter,nx:number,nz:number,v:number){f.wallT=50;const o=this.foe(f);this.emit('wall',{f:f.slot,p:{...f.pos},d:v3(nx,.1,nz),v});this.hurt(o,f,38,false,true);if(f.hp<=0)return;f.set('launch',50);f.vel=v3(-nx*2.5,5.5,-nz*2.5);f.ground=false;this.stop=6;o.canChase=50}
  separate(){const [a,b]=this.f;if(Math.abs(a.pos.y-b.pos.y)>1.7)return;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=hyp(dx,dz)||.001,m=.95;if(d<m&&a.st!=='down'&&b.st!=='down'&&a.st!=='dead'&&b.st!=='dead'){const k=(m-d)/2/d;this.nudge(a,-dx*k,-dz*k);this.nudge(b,dx*k,dz*k)}}
  nudge(f:Fighter,x:number,z:number){const v={...f.vel};this.sweep(f,x,0,z,NOI);f.vel=v}
@@ -151,19 +156,20 @@ export class World{
  reaches(f:Fighter,o:Fighter,m:Move){const dx=o.pos.x-f.pos.x,dz=o.pos.z-f.pos.z,dy=o.pos.y-f.pos.y,d=hyp(dx,dz);if(d>m.reach+.35)return false;const t=m.tall??1.5;if(dy>t||dy<-t-(m.kind==='dive'?1:0))return false;const a=Math.abs(wrap(Math.atan2(dx,dz)-f.yaw));return a<(m.arc>2?m.arc:d<.9?1.45:Math.min(m.arc,.86))}
  active(f:Fighter){return f.st==='attack'&&!!f.move&&f.t>f.move.s&&f.t<=f.move.s+f.move.a}
  strikes(){const [a,b]=this.f;
+  this.strikeProps(a);this.strikeProps(b);
   if(this.active(a)&&this.active(b)&&!a.hitDone&&!b.hitDone&&a.move!.kind!=='dive'&&b.move!.kind!=='dive'&&this.reaches(a,b,a.move!)&&this.reaches(b,a,b.move!)){
-   const p=v3((a.pos.x+b.pos.x)/2,(a.cy+b.cy)/2+.3,(a.pos.z+b.pos.z)/2);for(const f of this.f){const o=this.foe(f);f.set('clash');const dx=f.pos.x-o.pos.x,dz=f.pos.z-o.pos.z,d=hyp(dx,dz)||1;f.vel=v3(dx/d*7.5,f.vel.y,dz/d*7.5);f.sta=Math.max(0,f.sta-6);f.sur=Math.min(100,f.sur+3)}this.stop=6;this.emit('clash',{p});return}
+   const p=v3((a.pos.x+b.pos.x)/2,(a.cy+b.cy)/2+.3,(a.pos.z+b.pos.z)/2);for(const f of this.f){const o=this.foe(f);f.set('clash');const dx=f.pos.x-o.pos.x,dz=f.pos.z-o.pos.z,d=hyp(dx,dz)||1;f.vel=v3(dx/d*7.5,f.vel.y,dz/d*7.5);f.sta=Math.max(0,f.sta-6);f.sur=Math.min(f.surMax,f.sur+3)}this.stop=6;this.emit('clash',{p});return}
   for(const f of (this.frame&1?[a,b]:[b,a])){const m=f.move;if(!m||!this.active(f))continue;const n=m.multi??1;const slot=n>1?Math.floor((f.t-m.s-1)/m.a*n):0;if(f.hits>slot)continue;const o=this.foe(f);if(!this.reaches(f,o,m))continue;f.hits=slot+1;const last=slot===n-1;this.land(f,o,{...m,up:last||m.kind==='air'?m.up:0,kb:last?m.kb:1,down:m.down&&last},m.dmg*f.dmgMul)}
  }
  /** apply a blow; returns true if it connected */
  land(f:Fighter,o:Fighter,m:{kb:number;up:number;stun:number;guard:number;down?:boolean;kind:string},dmg:number,from?:V3,proj=false):boolean{
   if(o.invuln>0||o.st==='victim'||o.st==='dead')return false;
   const src=from??f.pos;let dx=o.pos.x-src.x,dz=o.pos.z-src.z,d=hyp(dx,dz);if(d<.05){dx=Math.sin(f.yaw);dz=Math.cos(f.yaw);d=1}dx/=d;dz/=d;const p=v3(o.pos.x-dx*.3,o.cy+.15,o.pos.z-dz*.3);
-  if(o.st==='dash'&&o.t>=2&&o.t<=12){if(!o.dodged){o.dodged=true;o.spi=Math.min(100,o.spi+12);o.sur=Math.min(100,o.sur+4);this.slow=proj?0:16;this.emit('dodge',{f:o.slot,p:{...o.pos}});if(o.god.id==='diana')this.reflection(o,1)}f.hitDone=true;return false}
+  if(o.st==='dash'&&o.t>=2&&o.t<=12){if(!o.dodged){o.dodged=true;o.spi=Math.min(100,o.spi+12);o.sur=Math.min(o.surMax,o.sur+4);this.slow=proj?0:16;this.emit('dodge',{f:o.slot,p:{...o.pos}});if(o.god.id==='diana')this.reflection(o,1)}f.hitDone=true;return false}
   const facing=Math.abs(wrap(Math.atan2(-dx,-dz)-o.yaw))<1.75;
   if(o.st==='block'&&facing){
    const win=o.god.id==='minerva'?13:9;
-   if(this.frame-o.blockT<=win&&!proj){o.set('parry');o.stats.parries++;o.spi=Math.min(100,o.spi+18);o.sur=Math.min(100,o.sur+7);f.set('hit',40);f.vel=v3(-dx*-1*-3,f.vel.y,-dz*3);f.vel.x=-dx*3;this.stop=6;this.emit('parry',{f:o.slot,p});return false}
+   if(this.frame-o.blockT<=win&&!proj){o.set('parry');o.stats.parries++;o.spi=Math.min(100,o.spi+18);o.sur=Math.min(o.surMax,o.sur+7);f.set('hit',40);f.vel=v3(-dx*-1*-3,f.vel.y,-dz*3);f.vel.x=-dx*3;this.stop=6;this.emit('parry',{f:o.slot,p});return false}
    if(this.frame-o.blockT<=win&&proj){o.spi=Math.min(100,o.spi+10);this.emit('parry',{f:o.slot,p});return true}
    o.sta-=m.guard*(1-(o.god.armor||0));o.res=Math.min(100,o.res+4);o.regenLock=34;const chip=dmg*.10;this.hurt(f,o,chip,true);f.hitDone=true;o.vel.x+=dx*m.kb*.55;o.vel.z+=dz*m.kb*.55;this.stop=m.kind==='light'||m.kind==='air'?3:5;this.emit('block',{f:o.slot,p,v:m.guard});
    if(o.god.id==='jupiter'&&!proj){this.hurt(o,f,dmg*.4,false,true);this.emit('reflect',{f:o.slot,p,d:{...f.pos}})}
@@ -173,7 +179,7 @@ export class World{
   f.hitDone=true;
   if(f.lastHit>70||!o.helpless&&f.lastHit>34){f.comboN=0;f.comboDmg=0}f.comboN++;f.lastHit=0;f.stats.hits++;f.stats.maxCombo=Math.max(f.stats.maxCombo,f.comboN);
   const scale=Math.max(.22,1-.085*(f.comboN-1));let D=dmg*f.god.power*scale;if(f.formT>0)D*=1.22;if(f.god.id==='mars')D*=1+.4*(1-f.hp/f.max);if(f.bite){D*=1.5;f.bite=false;f.hideT=0}if(o.st==='stone'){D*=1.25}if(o.st==='break')D*=1.15;
-  this.hurt(f,o,D,false);f.sur=Math.min(100,f.sur+D*.085);f.spi=Math.min(100,f.spi+3.2);
+  this.hurt(f,o,D,false);f.sur=Math.min(f.surMax,f.sur+D*.085);f.spi=Math.min(100,f.spi+3.2);
   const heavy=m.kind!=='light'&&m.kind!=='air';this.stop=m.kind==='charge'?6:heavy?5:3;this.emit('hit',{f:o.slot,p,d:v3(dx,m.up*.08,dz),v:D,k:m.kind});if(o.hp<=0)return true;
   const armoured=(o.god.id==='vulcan'&&(o.st==='attack'&&o.move!.kind!=='light'||o.st==='windup')||o.st==='cast'&&o.spec?.id==='shield')&&!m.down;
   if(armoured){this.emit('armor',{f:o.slot,p});return true}
@@ -190,7 +196,7 @@ export class World{
  hurt(f:Fighter,o:Fighter,D:number,chip:boolean,raw=false){
   D*=(1-(o.god.armor||0))*(o.formT>0?.88:1);if((f as any).cpuDmg&&!raw)D*=(f as any).cpuDmg;
   if(this.training&&o.slot===1){o.hp=Math.max(1,o.hp-D);if(o.hp<o.max*.1)o.hp=o.max}else o.hp-=D;
-  if(!chip){o.res=Math.min(100,o.res+D*.13);o.sur=Math.min(100,o.sur+D*.035)}f.comboDmg+=D;f.stats.dealt+=D;if(f.god.id==='pluto'&&!raw){f.hp=Math.min(f.max,f.hp+D*.14);if(D>8)this.emit('steal',{f:f.slot,p:{...o.pos}})}
+  if(!chip){o.res=Math.min(100,o.res+D*.13);o.sur=Math.min(o.surMax,o.sur+D*.035)}f.comboDmg+=D;f.stats.dealt+=D;if(f.god.id==='pluto'&&!raw){f.hp=Math.min(f.max,f.hp+D*.14);if(D>8)this.emit('steal',{f:f.slot,p:{...o.pos}})}
   if(chip&&o.hp<=0)o.hp=1;
   if(o.hp<=0&&this.over<0&&this.ultT<0)this.ko(f,o)}
  ko(f:Fighter,o:Fighter){o.hp=0;const vx=o.vel.x;o.set('dead');o.fly=false;o.vel.y=3;o.vel.x+=vx;this.over=f.slot;this.slow=100;this.stop=16;this.emit('ko',{f:o.slot,p:{...o.pos}})}
@@ -244,13 +250,13 @@ export class World{
   // charged heavies mark the ground once
   for(const f of this.f)if(f.st==='attack'&&f.move!.kind==='charge'&&f.t===f.move!.s+2){if(f.ground&&f.move!.clip!=='Sword_Dash')this.emit('crater',{p:v3(f.pos.x+Math.sin(f.yaw)*1.5,0,f.pos.z+Math.cos(f.yaw)*1.5),v:1.5});if(f.god.id==='neptune')this.spawn('ring',f,v3(f.pos.x,0,f.pos.z),v3(),1,34,44)}
   this.ents=this.ents.filter(e=>!e.dead)}
- meters(){for(const f of this.f){const b=f.st==='block';if(f.regenLock<=0&&!b)f.sta=Math.min(100,f.sta+(f.formT>0?.62:.46));if(f.st==='charge'){f.spi=Math.min(100,f.spi+.62);f.sur=Math.min(100,f.sur+.07);f.sta=Math.min(100,f.sta+.3)}else f.spi=Math.min(100,f.spi+.045);if(f.formT>0&&--f.formT===0)this.emit('formend',{f:f.slot});if(f.hideT>0&&--f.hideT===0){f.bite=false;this.emit('unhide',{f:f.slot,p:{...f.pos}})}if(this.training){f.sta=100;f.spi=100;f.sur=100;f.res=100}}
+ meters(){for(const f of this.f){const b=f.st==='block';if(f.regenLock<=0&&!b)f.sta=Math.min(100,f.sta+(f.formT>0?.62:.46));if(f.st==='charge'){f.spi=Math.min(100,f.spi+.62);f.sur=Math.min(f.surMax,f.sur+.07);f.sta=Math.min(100,f.sta+.3)}else f.spi=Math.min(100,f.spi+.045);if(f.formT>0&&--f.formT===0)this.emit('formend',{f:f.slot});if(f.hideT>0&&--f.hideT===0){f.bite=false;this.emit('unhide',{f:f.slot,p:{...f.pos}})}if(this.training){f.sta=100;f.spi=100;f.sur=f.sur<100?100:Math.min(f.surMax,f.sur+.35);f.res=100}}
   if(!this.infinite&&this.over<0&&--this.time<=0){const [a,b]=this.f;const w=a.hp/a.max>=b.hp/b.max?0:1;this.ko(this.f[w],this.f[1-w])}
   if(this.over>=0){const w=this.f[this.over];if(w.st==='idle'&&w.ground&&w.t>40){w.set('win')}if(w.fly&&w.st==='idle')w.vel.y=-5}}
  // ---- ultimates: both fighters are staged for 6.5 s while beats land ----
  beginUlt(f:Fighter){const o=this.foe(f);this.ultBy=f.slot;this.ultT=0;this.ents=[];this.blockedUlt=o.st==='block';o.hideT=0;f.hideT=0;f.set('ult');f.vel=v3();o.set('victim');o.vel=v3();
-  let dx=o.pos.x-f.pos.x,dz=o.pos.z-f.pos.z,d=hyp(dx,dz);if(d<.1){dx=Math.sin(f.yaw);dz=Math.cos(f.yaw);d=1}f.yaw=Math.atan2(dx,dz);o.yaw=wrap(f.yaw+Math.PI);this.ultStart=[{...f.pos},{...o.pos}];const S:Record<string,number[]>={jupiter:[120,150,180,210,240,268,332],neptune:[150,190,230,270,335],pluto:[110,150,190,230,270,330],mars:[100,125,150,175,200,225,250,275,335],mercury:[80,100,120,140,160,180,200,220,240,260,280,300,335],vulcan:[150,215,330],diana:[90,115,140,165,190,215,240,265,335],minerva:[130,165,200,235,335]};const b=S[f.god.id],tot=330*(this.blockedUlt?.5:1),lastW=.36;this.beats=b.map((t,i)=>[t,i===b.length-1?tot*lastW:tot*(1-lastW)/(b.length-1),i===b.length-1?'final':'beat']);this.emit('ult',{f:f.slot})}
+  let dx=o.pos.x-f.pos.x,dz=o.pos.z-f.pos.z,d=hyp(dx,dz);if(d<.1){dx=Math.sin(f.yaw);dz=Math.cos(f.yaw);d=1}f.yaw=Math.atan2(dx,dz);o.yaw=wrap(f.yaw+Math.PI);this.ultStart=[{...f.pos},{...o.pos}];const S:Record<string,number[]>={jupiter:[120,150,180,210,240,268,332],neptune:[150,190,230,270,335],pluto:[110,150,190,230,270,330],mars:[100,125,150,175,200,225,250,275,335],mercury:[80,100,120,140,160,180,200,220,240,260,280,300,335],vulcan:[150,215,330],diana:[90,115,140,165,190,215,240,265,335],minerva:[130,165,200,235,335]};const b=this.gates?GATE_BEATS:S[f.god.id],tot=(this.gates?560:330)*(this.blockedUlt?.5:1),lastW=.36;this.ultLen=this.gates?GATE_LEN:390;this.beats=b.map((t,i)=>[t,i===b.length-1?tot*lastW:tot*(1-lastW)/(b.length-1),i===b.length-1?'final':'beat']);this.emit('ult',{f:f.slot})}
  ultStep(){const f=this.f[this.ultBy],o=this.foe(f),t=++this.ultT;f.t++;o.t++;
   for(const [bt,D,k] of this.beats)if(t===bt){this.hurt(f,o,D*(f.formT>0?1.12:1),true);if(o.hp<=1)o.hp=k==='final'&&!this.training?0:1;f.comboN++;f.lastHit=0;this.emit('ubeat',{f:f.slot,k,p:{...o.pos},v:this.beats.findIndex(b=>b[0]===bt)})}
-  if(t>=this.ultLen){this.ultT=-1;f.set('idle');f.invuln=20;const a=f.yaw;const base=this.ultStart;f.pos={...base[0]};if(hyp(f.pos.x,f.pos.z)>RADIUS){f.pos.x*=.8;f.pos.z*=.8}f.ground=f.pos.y<.02;o.pos={...base[1]};const d=hyp(o.pos.x-f.pos.x,o.pos.z-f.pos.z);if(d<2.5){o.pos.x=f.pos.x+Math.sin(a)*3.4;o.pos.z=f.pos.z+Math.cos(a)*3.4}const r=hyp(o.pos.x,o.pos.z);if(r>RADIUS-.5){o.pos.x*=(RADIUS-.5)/r;o.pos.z*=(RADIUS-.5)/r}o.ground=o.pos.y<.02;o.fly=false;this.emit('ultend',{f:f.slot});if(o.hp<=0){o.hp=1;this.hurt(f,o,999,false,true)}else{o.set(o.ground?'down':'fall');o.vel=v3()}}}
+  if(t>=this.ultLen){this.ultT=-1;f.set('idle');f.invuln=20;const a=f.yaw;const base=this.gates?[{...f.pos,y:0},{...o.pos,y:0}]:this.ultStart;this.gates=false;f.pos={...base[0]};if(hyp(f.pos.x,f.pos.z)>RADIUS){f.pos.x*=.8;f.pos.z*=.8}f.ground=f.pos.y<.02;o.pos={...base[1]};const d=hyp(o.pos.x-f.pos.x,o.pos.z-f.pos.z);if(d<2.5){o.pos.x=f.pos.x+Math.sin(a)*3.4;o.pos.z=f.pos.z+Math.cos(a)*3.4}const r=hyp(o.pos.x,o.pos.z);if(r>RADIUS-.5){o.pos.x*=(RADIUS-.5)/r;o.pos.z*=(RADIUS-.5)/r}o.ground=o.pos.y<.02;o.fly=false;this.emit('ultend',{f:f.slot});if(o.hp<=0){o.hp=1;this.hurt(f,o,999,false,true)}else{o.set(o.ground?'down':'fall');o.vel=v3()}}}
 }

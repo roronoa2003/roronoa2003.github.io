@@ -6,6 +6,11 @@ A 3D arena fighter for Mac and Windows (keyboard and mouse, or any controller). 
 Download the Mac or Windows zip from https://www.rohaniyer.com/wrath-of-zeus/ and open the app inside. It uses the computer's own graphics chip and needs no internet.
 To run the web build instead: `npm run build`, then `node tools/serve.mjs` style static hosting of `dist/` (any local server; browsers block game files opened straight from disk).
 
+## New in 1.1
+- Jupiter's Gates of Heaven: fill his Surge twice (the bar turns gold), then use the ultimate (`src/gates.ts`)
+- Ultimates blend between game steps, effects are prepared while loading, steady frame timing on fast screens
+- Legs hold on broken ground, new flying stance, props and rocks break, roll and get pushed
+
 ## Desktop apps
 `desktop/`: `app/` is the Electron shell, `pack.mjs` builds the three zips. It needs `@electron/packager`, the Electron 45.8.3 zips in `zips/`, `rcodesign` for the Mac signature and a copy of `dist/` at `app/game/`.
 The apps are not signed with a paid certificate: Mac users press Open Anyway once in Privacy & Security, Windows users press More info, Run anyway.

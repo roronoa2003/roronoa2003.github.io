@@ -12,7 +12,7 @@ export const U={uTime:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunCol:{value
 {const c=T.ShaderChunk.shadowmap_pars_fragment,a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a)T.ShaderChunk.shadowmap_pars_fragment=c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
    float an=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 tx=1./shadowMapSize;float zb=0.,nb=0.;float sr=max(.30/48.,2.*tx.x);
    for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*sr,t=float(i)*2.39996+an;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r));if(z<shadowCoord.z){zb+=z;nb+=1.;}}
-   if(nb>0.){float pen=clamp((shadowCoord.z-zb/nb)*145.*.022/48.,1.1*tx.x,sr);shadow=0.;for(int i=0;i<18;i++){float r=sqrt((float(i)+.5)/18.)*pen,t=float(i)*2.39996+an;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r,shadowCoord.z);}shadow/=18.;}
+   if(nb>9.5&&(shadowCoord.z-zb/nb)*145.*.022/48.<sr*.8)shadow=0.;else if(nb>0.){float pen=clamp((shadowCoord.z-zb/nb)*145.*.022/48.,1.1*tx.x,sr);shadow=0.;for(int i=0;i<18;i++){float r=sqrt((float(i)+.5)/18.)*pen,t=float(i)*2.39996+an;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r,shadowCoord.z);}shadow/=18.;}
   `+c.slice(b)}
 export const NOISE=`float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y);}
