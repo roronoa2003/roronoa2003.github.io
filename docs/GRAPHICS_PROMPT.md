@@ -223,16 +223,16 @@ A 65.6 second staged ultimate at 60 steps a second. Every shot has a purpose and
 | Grass amount | 0.25 | 0.6 | 1 | 1.4 |
 | Anti-aliasing | no | no | SMAA | SMAA |
 
-**Measured** on a MacBook Pro (M3 Pro) at Ultra, on low battery:
+**Measured** on a MacBook Pro (M3 Pro), charger in, low battery. Full figures: `docs/BASELINE_1.4.md`.
 
-| Scene | Time per frame |
-|---|---|
-| Fights | about 11 ms |
-| The fall and hell | about 7 to 8 ms |
-| All gods on screen | about 14 to 16 ms |
-| Seconds after the two largest blasts | about 17 to 22 ms |
+| Scene | High | Ultra |
+|---|---|---|
+| Fight | about 12 ms | about 15 ms |
+| Six gods on screen | about 15 ms | about 18 to 19 ms |
+| A second after the largest blast | not reliable | about 18 to 34 ms |
+| Hell altar | not measured | about 10 ms |
 
-60 fps needs 16.7 ms, so the last row is the next thing to improve.
+60 fps needs 16.7 ms. An earlier copy of this document gave lower figures as Ultra; they had been taken at High.
 
 ## 17. PROBLEMS ALREADY SOLVED: DO NOT BRING THEM BACK
 
