@@ -1,0 +1,5 @@
+import {open,ready,helpers} from './h.mjs';const {p,close}=await open({q:0,w:160,h:90,init:helpers});await ready(p);
+console.log(await p.evaluate(async()=>{const G=__at;G.manual=true;G.prep=true;G.setSky('day');G.pick=['jupiter','mars'];await G.begin('training');G.render=()=>{};G.override=I=>{for(const i of I)for(const k in i)i[k]=typeof i[k]==='number'?0:false};const w=G.w;w.f[0].pos={x:1,y:0,z:3};w.f[1].pos={x:0,y:0,z:-2};for(let i=0;i<20;i++)G.tick(1/60);w.f[0].sur=200;w.f[0].buf='ult';w.f[0].bufT=9;G.tick(1/60);
+const o=[];const W=(ob,n,l)=>{const f=ob[n];ob[n]=function(...a){const t=performance.now();const r=f.apply(this,a);const d=performance.now()-t;if(d>7)o.push(w.ultT+' '+l+' '+d.toFixed(0));return r}};
+W(G.ar.phys,'solve','solve');W(G.ar,'update','ar.update');W(G,'views','views');W(G,'stepSim','sim');W(G.ar,'impact','impact');W(G.ar,'blast','blast');W(G.fx,'update','fx');W(G,'camera','cam');W(G,'tick','TICK');W(G,'hostDraw','host');W(G,'hud','hud');
+while(w.ultT>=0&&w.ultT<3930)G.tick(1/60);return o.join('\n')}));await close();
