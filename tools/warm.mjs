@@ -1,0 +1,3 @@
+// what the loading screen spends its time on
+import {open,ready,helpers} from './h.mjs';const {p,close}=await open({q:2,w:120,h:80,init:helpers});await ready(p);
+console.log(await p.evaluate(async()=>{const G=__at;G.manual=true;G.prep=true;G.pick=['jupiter','mars'];let n=0,d=0;const o=G.draw_.bind(G);G.draw_=x=>{const t=performance.now();n++;const r=o(x);d+=performance.now()-t;return r};const w0=G.warmUp.bind(G);let wt=0;G.warmUp=async()=>{const t=performance.now();await w0();wt=performance.now()-t};const t=performance.now();await G.begin('training');return `all ${(performance.now()-t|0)} ms, warm-up ${wt|0} ms, of which ${n} pictures ${d|0} ms`}));await close();
