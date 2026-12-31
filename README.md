@@ -6,6 +6,12 @@ A 3D arena fighter for Mac and Windows (keyboard and mouse, or any controller). 
 Download the Mac or Windows zip from https://www.rohaniyer.com/wrath-of-zeus/ and open the app inside. It uses the computer's own graphics chip and needs no internet.
 To run the web build instead: `npm run build`, then `node tools/serve.mjs` style static hosting of `dist/` (any local server; browsers block game files opened straight from disk).
 
+## New in 1.4
+- Gates of Heaven, re-paced to 65 seconds on 35 moves keyed by hand in Blender (`blender/gates_anim.py`): the seizure, the lift, the floor breaking open, the fall, the blows in the air, the altar and the return
+- Hell rebuilt (`src/hell.ts`): a shaft with molten falls, rock lit from the lake below it, giants, storm light, the same grade under every sky
+- No camera shake: a blow leans the camera once and it settles (`tools/steady.mjs`). Pieces turned past a quarter turn no longer flip between steps, which made the doors flash (`tools/flick.mjs`)
+- Faster at the same look: lighter bodies in shadows and reflections, one matrix pass a picture, cheaper rubble, smoke that skips its empty parts (`tools/passes.mjs`, `gprof2.mjs`, `hitch.mjs`)
+
 ## New in 1.3
 - Much faster at the same look, measured on a MacBook Pro (M3 Pro): noise read from a texture instead of computed, haze drawn at half size, lights that are off cost nothing, still shadows kept, cloth solved on plain arrays, reaching hands thinned from 87,000 triangles
 - The picture is rebuilt at the screen's own resolution with an edge-following upscaler (after AMD FidelityFX Super Resolution 1, MIT), and the drawing size is chosen by timing the machine while loading
