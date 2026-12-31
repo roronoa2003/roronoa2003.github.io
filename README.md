@@ -4,6 +4,7 @@ A 3D arena fighter for Mac and Windows (keyboard and mouse, or any controller). 
 
 ## Play
 Download the Mac or Windows zip from https://www.rohaniyer.com/wrath-of-zeus/ and open the app inside. It uses the computer's own graphics chip and needs no internet.
+In a computer browser: https://www.rohaniyer.com/wrathofgods/ (`site/play/index.html` with the files of `dist/`).
 To run the web build instead: `npm run build`, then `node tools/serve.mjs` style static hosting of `dist/` (any local server; browsers block game files opened straight from disk).
 
 ## New in 1.4
