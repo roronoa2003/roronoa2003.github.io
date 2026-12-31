@@ -1,0 +1,2 @@
+import {open,helpers} from './h.mjs';import fs from 'fs';const [,,out,k]=process.argv;const {p,close}=await open({q:3,w:320,h:180,init:helpers,qs:'capture&tool'});await p.waitForFunction(()=>window.__cap,null,{timeout:240000});
+for(const id of['B','F']){const r=await p.evaluate(async([id,k])=>{const C=__cap,G=__at;await C.scene(id,'day');C.frame(1512,860,2,k);for(let i=0;i<12;i++)G.render(0);return G.r.domElement.toDataURL('image/jpeg',.95)},[id,+k]);fs.writeFileSync(`${out}_${id}.jpg`,Buffer.from(r.split(',')[1],'base64'))}await close();

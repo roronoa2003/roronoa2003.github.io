@@ -7,6 +7,15 @@ Download the Mac or Windows zip from https://www.rohaniyer.com/wrath-of-zeus/ an
 In a computer browser: https://www.rohaniyer.com/wrathofgods/ (`site/play/index.html` with the files of `dist/`).
 To run the web build instead: `npm run build`, then `node tools/serve.mjs` style static hosting of `dist/` (any local server; browsers block game files opened straight from disk).
 
+## New in 1.5
+- Light: bounced light from a baked grid of probes, reflections of the plaza on armour, a private sun shadow for each fighter, drifting cloud shade (`src/light.ts`, `tools/bake/probes.py`)
+- Picture: temporal anti-aliasing with motion vectors, skin scattering in close-ups (`src/cinematicKit.ts`), a film lens in staged scenes only
+- Faces: painted light removed from the colour maps (`blender/delight.py`), blinking lids, wet moving eyes, brows and cheeks that follow the fight
+- The sea is a real wave spectrum (`src/ocean.ts`). Hell has deeper blacks, flickering light, falling ash and heat shimmer
+- Settings: Gentle flashes, for people who are sensitive to flashing light
+- Every one of these has a switch in `FX15` (`src/visuals.ts`)
+- Speed: far trees behind the camera are not drawn, large rubble falls are worked out at 30 steps a second and drawn in between, a memory leak between matches is fixed. `?capture` makes comparison stills and timings (`docs/BASELINE_1.4.md`)
+
 ## New in 1.4
 - Gates of Heaven, re-paced to 65 seconds on 35 moves keyed by hand in Blender (`blender/gates_anim.py`): the seizure, the lift, the floor breaking open, the fall, the blows in the air, the altar and the return
 - Hell rebuilt (`src/hell.ts`): a shaft with molten falls, rock lit from the lake below it, giants, storm light, the same grade under every sky

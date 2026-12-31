@@ -1,0 +1,5 @@
+// title, choosing, settings, and a fight at each quality: node tools/qual.mjs
+import {open,ready,helpers} from './h.mjs';
+for(const q of[0,1,2]){const {p,errs,close}=await open({q,w:640,h:360,init:helpers});await ready(p);if(q===0){await p.evaluate(()=>{const G=__at;G.manual=true;G.tick(1/60);G.render(1/60)});await p.screenshot({path:'shots/q_title.jpg'});await p.evaluate(()=>{const G=__at;G.setUI(()=>{})});await p.screenshot({path:'shots/q_set.jpg'})}
+if(q===2){await p.evaluate(async()=>{const G=__at;G.manual=true;G.go('select');await new Promise(r=>setTimeout(r,4000));for(let i=0;i<20;i++)G.tick(1/60);for(let i=0;i<8;i++)G.render(1/60)});await p.screenshot({path:'shots/q_sel.jpg'})}
+await p.evaluate(async()=>{const G=__at;G.manual=true;G.setSky('sunset');G.pick=['diana','vulcan'];await G.begin('training');for(let i=0;i<60;i++)G.tick(1/60);for(let i=0;i<8;i++)G.render(1/60)});await p.screenshot({path:`shots/q_${q}.jpg`});console.log(q,[...new Set(errs)].filter(e=>!/ReadPix/.test(e)).slice(0,3).join('\n')||'clean');await close()}

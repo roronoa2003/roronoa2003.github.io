@@ -1,6 +1,6 @@
 # Wrath of the Gods: the complete graphics prompt
 
-Paste everything below the line into an AI tool, or hand it to a developer. It describes what was really built in version 1.4: techniques, settings, order of work and the bugs that were solved. Values come from the source code.
+Paste everything below the line into an AI tool, or hand it to a developer. It describes what was really built in version 1.5: techniques, settings, order of work and the bugs that were solved. Values come from the source code.
 
 To have the game explained instead of built, replace the ROLE section with: "Explain the graphics of my game, Wrath of the Gods, to a technical reader, using only the facts below."
 
@@ -40,7 +40,7 @@ You are a senior real-time graphics engineer, technical artist and animation pro
 8. Bloom.
 9. Half-size air pass: ray-marched dust and light shafts.
 10. Final pass: shockwave bending, contact shadows, air, exposure, grading, tone mapping, vignette, grain.
-11. SMAA anti-aliasing.
+11. High and Ultra: temporal anti-aliasing (step order: jittered picture, motion vectors, skin scattering in close-ups, ambient occlusion, contact shadows and air, temporal resolve, film lens in staged scenes, bloom, grade). Medium: none. SMAA stays as the fallback.
 12. Upscale to the screen's own pixels (EASU), then sharpen (RCAS).
 
 ## 4. SURFACES AND MATERIALS
@@ -49,7 +49,9 @@ You are a senior real-time graphics engineer, technical artist and animation pro
 
 **Characters.** One shader, in variants for skin, armour, cloth, cape and straps:
 - Colour, normal and roughness/metal maps, plus procedural detail that appears only up close.
-- Skin: pores from noise (about 620 cycles per metre), softened colour, wrap lighting tinted red as an approximation of subsurface scattering, and warm light through thin edges when backlit.
+- Skin: pores from noise (about 620 cycles per metre), softened colour, and in close-ups (more than half a pixel per millimetre) screen-space scattering that spreads red furthest and leaves the shine sharp. Warm light through thin edges when backlit.
+- Light painted into the generated colour maps was measured and divided out (`blender/delight.py`).
+- Faces: one mesh and one picture, so life is added in the shader: lids that draw down with a lash line, wet eyes that turn and catch the sky, brows and cheeks that move. Driven by what the fighter is doing.
 - Cloth: a woven thread pattern (430 threads per metre) that bends the normal and darkens the gaps, fading out before it can shimmer.
 - Metal: triplanar scratches and wear, grime in the recesses, broken-up roughness.
 - Hair and plumes ripple slightly in the vertex shader.
@@ -66,7 +68,10 @@ You are a senior real-time graphics engineer, technical artist and animation pro
 ## 5. LIGHTING
 
 - One directional sun or moon per sky, one hemisphere light (sky above, bounce below), and a pool of 4 moving point lights that powers and impacts borrow.
-- Image-based lighting: each sky panorama is prefiltered with PMREM, so metal and marble reflect the real sky.
+- Image-based lighting: each sky panorama is prefiltered with PMREM. Fighters reflect the plaza itself: a cubemap taken in its middle, corrected for where they stand.
+- Bounced light: a grid of 17 x 7 x 17 probes over the plaza (first-order spherical harmonics, one set for each sky), path-traced offline (`tools/bake/probes.py`).
+- Each fighter has a private sun shadow map, so sockets, chin and collar throw real shadows.
+- Slow cloud shade drifts over the island, lighter over the plaza.
 - Sky panoramas are stored compressed and expanded back to HDR in the shader, with a sun disc added on top.
 - Lights that are off, and faces turned away from the sun, skip their lighting work.
 
@@ -90,6 +95,8 @@ You are a senior real-time graphics engineer, technical artist and animation pro
 - Fresnel reflection (2% facing, near full at grazing angles), depth-based colour from turquoise to deep blue, sun glitter, light through the wave, foam at the shore and on crests.
 - Storm raises the chop and wets the paving.
 
+- The sea: two looping patches (90 m and 17 m) of a JONSWAP wind spectrum, worked out once while loading with an FFT, giving height, slope and foam (`src/ocean.ts`).
+
 ## 7. ATMOSPHERE
 
 - Exponential height fog, thicker near the sea, tinted toward the sun.
@@ -106,7 +113,7 @@ You are a senior real-time graphics engineer, technical artist and animation pro
 - Vibrance (dull colours gain more than vivid ones), a filmic S-curve, tint, lifted shadows.
 - Bloom only on very bright areas: threshold 1.25, strength 0.16, radius 0.6.
 - Vignette 0.15 and film grain of 1/200, just enough to hide banding.
-- SMAA, then an upscaler written after AMD FSR 1: EASU follows edges, RCAS restores fine detail.
+- Temporal anti-aliasing: eight jittered pictures, history clamped in YCoCg, 10% new when still and 35% when moving, reset on cuts. Textures are read 0.4 of a level finer. Then an upscaler written after AMD FSR 1: EASU follows edges, RCAS restores fine detail.
 
 ## 9. CHARACTERS: HOW THEY WERE MADE
 
@@ -221,18 +228,19 @@ A 65.6 second staged ultimate at 60 steps a second. Every shot has a purpose and
 | Floor mirror scale | off | 0.35 | 0.50 | 0.80 |
 | Contact shadows, dust | no | no | yes | yes |
 | Grass amount | 0.25 | 0.6 | 1 | 1.4 |
-| Anti-aliasing | no | no | SMAA | SMAA |
+| Anti-aliasing | no | no | temporal | temporal |
 
 **Measured** on a MacBook Pro (M3 Pro), charger in, low battery. Full figures: `docs/BASELINE_1.4.md`.
 
 | Scene | High | Ultra |
 |---|---|---|
-| Fight | about 12 ms | about 15 ms |
-| Six gods on screen | about 15 ms | about 18 to 19 ms |
-| A second after the largest blast | not reliable | about 18 to 34 ms |
-| Hell altar | not measured | about 10 ms |
+| Fight | not measured again | 14.2 ms |
+| Face close-up | not measured again | about 11.7 ms at 100% |
+| Six gods on screen | not measured again | 16.7 ms |
+| A second after the largest blast | not measured again | 14.9 ms for the picture, about 17 to 18 ms with the game logic |
+| Hell altar | not measured again | about 10.6 ms at 100% |
 
-60 fps needs 16.7 ms. An earlier copy of this document gave lower figures as Ultra; they had been taken at High.
+60 fps needs 16.7 ms. Drawn at 1285 x 731 and rebuilt to 3024 x 1720. Version 1.4 took 14.3 and 16.6 ms for the first and third at 1512 x 860. The temporal step makes the smaller picture look cleaner than the larger one did; the new passes cost about 2 ms at equal size.
 
 ## 17. PROBLEMS ALREADY SOLVED: DO NOT BRING THEM BACK
 
@@ -247,7 +255,7 @@ A 65.6 second staged ultimate at 60 steps a second. Every shot has a purpose and
 
 ## 18. NOT USED: DO NOT CLAIM THESE
 
-Hardware ray tracing, path tracing, active screen-space reflections, TAA, motion blur, depth of field, DLSS, Nanite, Lumen, true subsurface scattering (it is approximated).
+Hardware ray tracing, path tracing, active screen-space reflections, DLSS, Nanite, Lumen, KTX2 textures, strand or card hair, separate eye and teeth meshes, finger bones, facial blend shapes, motion capture. Motion blur and depth of field are used in staged scenes only, never while the player has control.
 
 ## 19. ACCEPTANCE TESTS
 

@@ -469,7 +469,7 @@ export class TemporalAA {
         vec3 m1 = vec3( 0.0 ), m2 = vec3( 0.0 ), now = vec3( 0.0 ); float near = 2.0; vec2 nuv = vUv;
         for ( int y = -1; y <= 1; y ++ ) for ( int x = -1; x <= 1; x ++ ) {
           vec2 q = vUv + vec2( x, y ) * uTexel; vec3 c = enc( texture2D( tNow, q ).rgb ); m1 += c; m2 += c * c; if ( x == 0 && y == 0 ) now = c;
-          float d = texture2D( tDepth, q ).r; if ( d < near ) { near = d; nuv = q; } }
+          if ( ( ( x + y ) & 1 ) == 0 ) { float d = texture2D( tDepth, q ).r; if ( d < near ) { near = d; nuv = q; } } }   // corners and middle are enough to find the front edge
         vec2 v = texture2D( tVel, nuv ).xy, old = vUv - v;
         if ( uReset > 0.5 || any( lessThan( old, vec2( 0.0 ) ) ) || any( greaterThan( old, vec2( 1.0 ) ) ) ) { gl_FragColor = vec4( dec( now ), 1.0 ); return; }
         vec3 mean = m1 / 9.0, dev = sqrt( max( m2 / 9.0 - mean * mean, 0.0 ) ), h = catmull( old );
