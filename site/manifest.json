@@ -1,97 +1,97 @@
 {
  "Mac-Apple-Silicon": {
-  "name": "Wrath-of-the-Gods-1.4-Mac-Apple-Silicon.zip",
-  "size": 203970883,
-  "sha256": "d66541f3bda7c57a742b7165332eb3c6dbf0f62df7acc2b94dd77fa85e8ee42d",
+  "name": "Wrath-of-the-Gods-1.5-Mac-Apple-Silicon.zip",
+  "size": 202350230,
+  "sha256": "7058cbd0846115e3cdc882a3907026f8992b3ff72fd7d956242c8e4d7bfb057c",
   "parts": [
    [
-    "1.4-Mac-Apple-Silicon.1.bin",
+    "1.5-Mac-Apple-Silicon.1.bin",
     48000000,
-    "f4dd1718f532bb69cdc316963ab92599ec102d82ad8663e04137296190cf7a7f"
+    "5eb5f2bc63146b53854697f14fbed4c7b675f2da29ed1beb18296a09413826a5"
    ],
    [
-    "1.4-Mac-Apple-Silicon.2.bin",
+    "1.5-Mac-Apple-Silicon.2.bin",
     48000000,
-    "9b67e04ac400d9a50e576fad5368d75990a2dd340620bd0e240f40f6b3b5ab1c"
+    "86cc6eac8d2ccb5480bc763af10949b9bda0e9efc1801054e466a090804c32d2"
    ],
    [
-    "1.4-Mac-Apple-Silicon.3.bin",
+    "1.5-Mac-Apple-Silicon.3.bin",
     48000000,
-    "a85bc1a8c6755f2e3825ee3f040a6276d1d6655d4a07179e74dc0085a81cf1c3"
+    "e9b8605c5cdcaf4e471e8d191aab7db40561d91ee5956c8eb47140c59f59682c"
    ],
    [
-    "1.4-Mac-Apple-Silicon.4.bin",
+    "1.5-Mac-Apple-Silicon.4.bin",
     48000000,
-    "11c650313fea3dfb6dfb8f936d49dd5dc66efad540dc675bbb38a84c61b92e60"
+    "9b7c97952482573313ee3ac74f3417471a2af3014cfa144ae4fb4ea8c300f424"
    ],
    [
-    "1.4-Mac-Apple-Silicon.5.bin",
-    11970883,
-    "9e230b71e442a99879fe531bb88144d510b415b6fa4bf0e7507da610b39738f8"
+    "1.5-Mac-Apple-Silicon.5.bin",
+    10350230,
+    "5f77a59a159fdb0f6763ef1d6266e555d9a73b7be1bd050a52f67dde530775fd"
    ]
   ]
  },
  "Mac-Intel": {
-  "name": "Wrath-of-the-Gods-1.4-Mac-Intel.zip",
-  "size": 210469872,
-  "sha256": "5c1c89fe016ab3dbc6edd47c9abdde48264bcbbe7aea2751d5b101c824691241",
+  "name": "Wrath-of-the-Gods-1.5-Mac-Intel.zip",
+  "size": 208849215,
+  "sha256": "6877b1c87603873e7c5db62732d34f2bbb54c7427dd5baf161d6c2e79ade1321",
   "parts": [
    [
-    "1.4-Mac-Intel.1.bin",
+    "1.5-Mac-Intel.1.bin",
     48000000,
-    "aa6a2e58a20f70c560b88721349c53632c876772307a88dcb12914ac2a90e73a"
+    "2bffbf8071e44338b348e3a1429f3b1cee4ed70b1b554530a62e30e5378ba546"
    ],
    [
-    "1.4-Mac-Intel.2.bin",
+    "1.5-Mac-Intel.2.bin",
     48000000,
-    "a06c845df702d7f3e47299e13f045354af5dc9e8d00ad4fa98603d72083c0d81"
+    "8e0104f9baaac0a6d0cc18955cec6ade67b71c3221f2de23b347dbb03d5a33d0"
    ],
    [
-    "1.4-Mac-Intel.3.bin",
+    "1.5-Mac-Intel.3.bin",
     48000000,
-    "78a152771a83874dbe04aa7cd35a9fa9d98e5807f6bbad5f6bcbe4e02622807c"
+    "41fe8387b4ea04ed24cf09c865f04d257e61008374f2f11a0caf52e9749aed8a"
    ],
    [
-    "1.4-Mac-Intel.4.bin",
+    "1.5-Mac-Intel.4.bin",
     48000000,
-    "6309e2b2f3e0e507ad19302fc5e392b02069dd675438e8989352b04b35b92435"
+    "13b46381d3ce957f5324aed0703285283f9749f7b86d9de3e4b936217dd16388"
    ],
    [
-    "1.4-Mac-Intel.5.bin",
-    18469872,
-    "efde7d0d6114d1b27bc27d4936c02ceb7cd1708abb869595bbaffd5a3a040200"
+    "1.5-Mac-Intel.5.bin",
+    16849215,
+    "d206153da44015ee16ac0a647febbab0f3d84b4f2898d8df605b2f199e975a4c"
    ]
   ]
  },
  "Windows": {
-  "name": "Wrath-of-the-Gods-1.4-Windows.zip",
-  "size": 228098369,
-  "sha256": "c53e3a26324b48a1d355717ebb75cc43539e058f3e976270a459e9dcbd258f9d",
+  "name": "Wrath-of-the-Gods-1.5-Windows.zip",
+  "size": 226477591,
+  "sha256": "830299c956fb6531df51cf8cd0be5cce45035d1067257ab8895c3b343cf9ebf7",
   "parts": [
    [
-    "1.4-Windows.1.bin",
+    "1.5-Windows.1.bin",
     48000000,
-    "aed839087ddb65d16adc291111f88bf73ae889dc09a49e0b267d6b7802df4f9f"
+    "dbb0da6b885ee33eacbbe130528879c15acdd9b7453b206b1afd7b2bb6ff0620"
    ],
    [
-    "1.4-Windows.2.bin",
+    "1.5-Windows.2.bin",
     48000000,
     "a7ed6f9e6a19016ee89ea531e6874cb29aa733be17924253b65f30c2ad4b9412"
    ],
    [
-    "1.4-Windows.3.bin",
+    "1.5-Windows.3.bin",
     48000000,
-    "264108a00b664c81afb2021dea7a9328725c69ea9e55f3be011c3d6ac7b089f9"
+    "a1ba56c83132346eb303b957a1deb24b61b01205891f068a3385c861775d01f3"
    ],
    [
-    "1.4-Windows.4.bin",
+    "1.5-Windows.4.bin",
     48000000,
-    "d920c4379fb5d6b84d4f07a96d06e470359f19b75be8acd89e2c10fa9e7a1177"
+    "a9eae61801ace1c3e7c9becc08fe32e63d6d48aa323a5e2654068a8b697d0da9"
    ],
    [
-    "1.4-Windows.5.bin",
-    36098369,
-    "8aaf50d6e305e92b0700911c6459392569154d10b6d8ba8fbf504ad11935d122"
+    "1.5-Windows.5.bin",
+    34477591,
+    "8bae1db740469283e2710bdbef33f1432c628759da94057e00de61acfb04b4c2"
    ]
   ]
  }
