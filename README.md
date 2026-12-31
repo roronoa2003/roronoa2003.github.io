@@ -45,6 +45,9 @@ WASD move, mouse left light, mouse right heavy (hold to charge), S + right mouse
 `npm install`, `npm run build`, output in `dist/`. Tests: `npx tsx tools/accept.ts`, `npx tsx tools/balance.ts 5`, `node tools/t5.mjs`, `node tools/t6.mjs`, `node tools/t9.mjs`, `node tools/slide.mjs`, `node tools/grey.mjs`, `node tools/valid.mjs public/gods/*.glb`.
 Blender: `python3 blender/build_god.py mars` (skeleton, hands, weapons), then `blender/rig_ai.py mars` (final figure), `blender/env_photo.py`, `blender/env_maps.py`, `blender/env_build.py` (bpy 5.3). They read MakeHuman data from `MH_ASSETS` and `MH_RAW`.
 
+## Graphics
+`docs/GRAPHICS_PROMPT.md`: every technique, setting and lesson, written as one prompt.
+
 ## Sources
 - Figures: images made with Nano Banana 3 and meshes with Tripo H3.1 on the owner's Higgsfield account; check Higgsfield's terms before selling them. The original photographs are put back on the meshes by `blender/reproject.py`; rigged by `blender/rig_ai.py`
 - Hands and skeleton: MakeHuman, CC0 1.0 (npm package `ara3d-data`)
