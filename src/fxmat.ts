@@ -5,7 +5,7 @@ import {U,patch} from './gfx';
 export const FT:Record<string,{value:T.Texture|null}>={noise:{value:null},mask:{value:null},rune:{value:null},moonC:{value:null},moonN:{value:null},rockC:{value:null},rockN:{value:null}};
 export const SHAPES=new Map<string,T.BufferGeometry>();
 export const shape=(n:string)=>SHAPES.get(n)!;
-const TRI=`uniform sampler2D tNz,tRc,tRn;varying vec3 vO,vNo;vec3 tw;vec3 t3(sampler2D t,vec3 p){vec3 x=dFdx(p),y=dFdy(p),c=vec3(0.);if(tw.x>0.)c+=textureGrad(t,p.zy,x.zy,y.zy).rgb*tw.x;if(tw.y>0.)c+=textureGrad(t,p.xz,x.xz,y.xz).rgb*tw.y;if(tw.z>0.)c+=textureGrad(t,p.xy,x.xy,y.xy).rgb*tw.z;return c;}`;
+const TRI=`uniform sampler2D tNz,tRc,tRn;varying vec3 vO,vNo;vec3 tw;vec3 t3(sampler2D t,vec3 p){vec3 x=dFdx(p)*exp2(kMip),y=dFdy(p)*exp2(kMip),c=vec3(0.);if(tw.x>0.)c+=textureGrad(t,p.zy,x.zy,y.zy).rgb*tw.x;if(tw.y>0.)c+=textureGrad(t,p.xz,x.xz,y.xz).rgb*tw.y;if(tw.z>0.)c+=textureGrad(t,p.xy,x.xy,y.xy).rgb*tw.z;return c;}`;
 const VH='varying vec3 vO,vNo;',VB='vO=position;vNo=normal;';
 const BUMP=(k:string)=>`{vec3 up=abs(normal.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.);vec3 tx=normalize(cross(up,normal)),ty=cross(normal,tx);normal=normalize(tx*nQ.x*${k}+ty*nQ.y*${k}+normal);}`;
 /** scanned rock split by glowing seams; `heat` 0 is cold stone, 1 is fresh from the forge */
@@ -15,7 +15,7 @@ export function rockMat(col:number,o:{heat?:number;scale?:number;seam?:number;da
    vec3 c=a*mix(vec3(1.),b/max(dot(b,vec3(.333)),.05),.5)*(.75+.6*n.r)*uDk;c*=1.-.65*sm_;diffuseColor.rgb=c;nQ.xy*=1.-sm_*.5;}`,
   normal:BUMP('1.15'),rough:'roughnessFactor=clamp(.62+.35*nQ.z*.0+.3*(1.-metalness)-.25*metalness,.25,1.);',
   emissive:`{float pl=.75+.25*sin(uTime*3.+vO.y*2.+vO.x*3.);vec3 hot=mix(uHot,vec3(1.,.66,.24),smoothstep(.72,1.,sm_));totalEmissiveRadiance+=hot*uHeat*(sm_*sm_*5.2*pl+ht_*.22*uHeat+pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*.5*uHeat);
-   if(uLake.w>0.){vec3 wn=inverseTransformDirection(normal,viewMatrix);float l=max(vWP.y-uLake.x,0.);totalEmissiveRadiance+=diffuseColor.rgb*(vec3(2.1,.50,.10)*exp(-l*uLake.y)*(.18+.82*max(0.,.35-wn.y*.75))+vec3(.10,.15,.30)*max(0.,wn.y*.6+.25))*uLake.w;}}`});(m as any).un=u;return m}
+   if(uLake.w>0.){vec3 wn=inverseTransformDirection(normal,viewMatrix);float l=max(vWP.y-uLake.x,0.);float dn=max(0.,.30-wn.y*.80),cav=smoothstep(.015,.16,dot(diffuseColor.rgb,vec3(.33)))*(1.-.6*sm_);float fl=1.+.16*sin(uTime*3.1+vWP.x*.45)*sin(uTime*2.3-vWP.z*.37)+.07*sin(uTime*9.+vWP.x*.9+vWP.z*.7);/* lit from below by moving fire: undersides burn, hollows and tops stay black */totalEmissiveRadiance+=diffuseColor.rgb*(vec3(2.5,.56,.10)*exp(-l*uLake.y*1.22)*(.07+1.05*dn*sqrt(dn))*mix(.42,1.12,cav)*fl+vec3(.10,.15,.30)*max(0.,wn.y*.6+.25))*uLake.w;}}`});(m as any).un=u;return m}
 /** clear sea water that breaks into foam; bend 1 = a rolling wave, 2 = a spout, 0 = still shape */
 export function waterMat(bend=0,o:{a?:number;deep?:number;lit?:number}={}){const u={tNz:FT.noise,uK:{value:1},uBend:{value:bend},uA:{value:o.a??.90},uDp:{value:new T.Color(o.deep??0x03222c)},uLt:{value:new T.Color(o.lit??0x1a7480)},uSl:U.uSunCol};
  const m=patch(new T.MeshStandardMaterial({roughness:.07,metalness:0,transparent:true,side:T.DoubleSide,envMapIntensity:2.1,depthWrite:true}),{key:'fxwater',u,vHead:'varying vec2 vQ;varying vec3 vO;varying float vF;uniform float uTime,uBend;uniform sampler2D tNz;',

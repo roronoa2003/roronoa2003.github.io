@@ -315,29 +315,32 @@ export class SkinScatter {
     this.a = hdrTarget(w, h, THREE.NearestFilter);
     this.mat = fsMaterial(/* glsl */`
       varying vec2 vUv; uniform sampler2D tColor; uniform highp sampler2D tDepth, tAlbedo;
-      uniform vec2 uAxis, uClip; uniform float uHasAlbedo; uniform vec3 uTint; uniform float uPx, uStrength;
+      uniform vec2 uAxis, uClip; uniform float uHasAlbedo; uniform vec3 uTint; uniform float uPx, uStrength, uShine;
       float linZ( vec2 u ){ float d = texture2D( tDepth, u ).r * 2.0 - 1.0; return 2.0 * uClip.x * uClip.y / ( uClip.y + uClip.x - d * ( uClip.y - uClip.x ) ); }
-      float alb( vec2 u ){ return uHasAlbedo > 0.5 ? max( texture2D( tAlbedo, u ).b, 0.02 ) : 1.0; }
+      float alb( vec2 u ){ return texture2D( tAlbedo, u ).b; }
       void main(){
         vec4 c = texture2D( tColor, vUv ); gl_FragColor = c;
-        if ( c.a < 2.0 ) return;
+        float here = alb( vUv ); if ( here < 0.01 ) return;
         float z = linZ( vUv ), px = uPx / z * 0.001 * uStrength;            // pixels per millimetre
         if ( px < 0.15 ) return;
-        vec3 sigma = vec3( 2.6, 1.1, 0.6 ), spec = min( ( c.a - 2.0 ) * uTint, c.rgb );
-        float here = alb( vUv ); vec3 sum = ( c.rgb - spec ) / here, w = vec3( 1.0 );  // blur the light, not the painted colour
+        vec3 sigma = vec3( 2.6, 1.1, 0.6 ), spec = max( c.rgb - here * uTint * uShine, 0.0 );
+        vec3 sum = ( c.rgb - spec ) / here, w = vec3( 1.0 );  // blur the light, not the painted colour
         for ( int i = - 6; i <= 6; i ++ ) {
           if ( i == 0 ) continue;
           float mm = float( i ) * 1.2; vec2 q = vUv + uAxis * mm * px;
-          vec4 s = texture2D( tColor, q ); if ( s.a < 2.0 ) continue;
+          vec4 s = texture2D( tColor, q ); float sa = alb( q ); if ( sa < 0.01 ) continue;
           float dz = ( linZ( q ) - z ) * 1000.0;
           vec3 k = exp( - ( mm * mm + dz * dz ) / ( 2.0 * sigma * sigma ) );
-          sum += max( s.rgb - ( s.a - 2.0 ) * uTint, 0.0 ) / alb( q ) * k; w += k;
+          sum += min( s.rgb, sa * uTint * uShine ) / sa * k; w += k;
         }
         gl_FragColor = vec4( sum / w * here + spec, c.a );
       }`, { tColor: { value: null }, tDepth: { value: null }, uAxis: { value: new THREE.Vector2() }, uClip: { value: new THREE.Vector2() },
-      uTint: { value: this.specTint }, uPx: { value: 1 }, uStrength: { value: 1 }, tAlbedo: { value: null }, uHasAlbedo: { value: 0 } });
+      uTint: { value: this.specTint }, uPx: { value: 1 }, uStrength: { value: 1 }, tAlbedo: { value: null }, uHasAlbedo: { value: 0 }, uShine: { value: 2.2 } });
   }
   setSunColor(c: THREE.Color) { const l = c.r * .2126 + c.g * .7152 + c.b * .0722; this.specTint.copy(c).multiplyScalar(1 / Math.max(l, 1e-4)); }
+  setSize(w: number, h: number) { this.a.setSize(w, h); }
+  /** 'brightest the light on skin can be before it counts as shine': keeps highlights crisp without a separate buffer */
+  set shine(v: number) { this.mat.uniforms.uShine.value = v; }
   /** Reads source, writes output (they must differ). velocity: the VelocityPass texture, whose blue channel keeps brows and stubble sharp. */
   render(r: R, source: THREE.WebGLRenderTarget, depth: THREE.Texture, cam: THREE.PerspectiveCamera, output: THREE.WebGLRenderTarget, velocity?: THREE.Texture) {
     const u = this.mat.uniforms, w = source.width, h = source.height;
@@ -348,7 +351,10 @@ export class SkinScatter {
 }
 
 /* ---------- 5. velocity ---------- */
+const shown = (o: THREE.Object3D | null) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
 export class VelocityPass {
+  /** set by the game when a fighter is near enough for skin to show */
+  close = false;
   readonly target: THREE.WebGLRenderTarget;
   private prevVP = new THREE.Matrix4(); private curVP = new THREE.Matrix4(); private first = true;
   private cameraMat: THREE.ShaderMaterial;
@@ -363,10 +369,10 @@ export class VelocityPass {
       { tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uPrev: { value: this.prevVP }, uJitter: { value: new THREE.Vector2() } });
   }
   /** Pass skinMap for skin meshes. Register fighters, weapons, doors and other moving meshes once. Any vertex deformation the visible shader adds must be added here too. */
-  track(mesh: THREE.Mesh, skinMap?: THREE.Texture) {
+  track(mesh: THREE.Mesh, skinMap?: THREE.Texture, metalMap?: THREE.Texture) {
     const sk = (mesh as THREE.SkinnedMesh).isSkinnedMesh ? (mesh as THREE.SkinnedMesh) : null;
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uPrevWorld: { value: new THREE.Matrix4() }, uCurVP: { value: this.curVP }, uPrevVP: { value: this.prevVP }, uPrevBones: { value: null }, tDepth: { value: null }, tSkin: { value: skinMap ?? null } },
+      uniforms: { uPrevWorld: { value: new THREE.Matrix4() }, uCurVP: { value: this.curVP }, uPrevVP: { value: this.prevVP }, uPrevBones: { value: null }, tDepth: { value: null }, tSkin: { value: skinMap ?? null }, tRm: { value: metalMap ?? null } },
       defines: skinMap ? { KIT_SKIN: '' } : {}, side: THREE.DoubleSide, blending: THREE.NoBlending, toneMapped: false,
       vertexShader: /* glsl */`
         #include <common>
@@ -388,11 +394,12 @@ export class VelocityPass {
           vCur = uCurVP * modelMatrix * vec4( transformed, 1.0 ); vPrev = uPrevVP * uPrevWorld * vec4( old.xyz, 1.0 );
           gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4( transformed, 1.0 );
         }`,
-      fragmentShader: /* glsl */`uniform highp sampler2D tDepth; varying vec4 vCur, vPrev; varying vec2 vSkinUv; uniform sampler2D tSkin;
+      fragmentShader: /* glsl */`uniform highp sampler2D tDepth; varying vec4 vCur, vPrev; varying vec2 vSkinUv; uniform sampler2D tSkin, tRm;
         void main(){ if ( gl_FragCoord.z > texelFetch( tDepth, ivec2( gl_FragCoord.xy ), 0 ).r + 2e-6 ) discard;
           float a = 0.0;
           #ifdef KIT_SKIN
-            a = dot( texture2D( tSkin, vSkinUv ).rgb, ${LUMA} );   // skin colour brightness, for SkinScatter
+            vec3 k = texture2D( tSkin, vSkinUv ).rgb; float m = smoothstep( .09, .24, k.r - k.b ) * smoothstep( .10, .26, k.r ) * smoothstep( .40, .10, texture2D( tRm, vSkinUv ).b );
+            a = m > 0.35 ? max( dot( k, ${LUMA} ), 0.02 ) : 0.0;   // skin colour brightness where there is skin, for SkinScatter. Adapted: the figure is one mesh, so skin is told by colour and by not being metal
           #endif
           gl_FragColor = vec4( ( vCur.xy / vCur.w - vPrev.xy / vPrev.w ) * 0.5, a, 1.0 ); }`,
     });
@@ -405,6 +412,10 @@ export class VelocityPass {
     }
     this.items.set(mesh, it);
   }
+  untrack(mesh: THREE.Mesh) { const it = this.items.get(mesh); if (it) { it.mat.dispose(); it.prevBones?.dispose(); this.items.delete(mesh); } }
+  clear() { for (const m of [...this.items.keys()]) this.untrack(m); }
+  has(mesh: THREE.Mesh) { return this.items.has(mesh); }
+  setSize(w: number, h: number) { this.target.setSize(w, h); }
   /** Call AFTER the main picture. cam must still hold its jittered projection; cleanProjection is the unjittered one. */
   render(r: R, cam: THREE.PerspectiveCamera, cleanProjection: THREE.Matrix4, jitterUv: THREE.Vector2, depth: THREE.Texture) {
     this.curVP.multiplyMatrices(cleanProjection, cam.matrixWorldInverse);
@@ -413,7 +424,7 @@ export class VelocityPass {
     fs.draw(r, this.cameraMat, this.target);
     const t = r.getRenderTarget(), a = r.autoClear; r.autoClear = false; r.setRenderTarget(this.target); r.clearDepth();
     for (const [mesh, it] of this.items) {
-      if (!mesh.visible) continue;
+      if (!mesh.visible || !shown(mesh)) continue;
       it.mat.uniforms.tDepth.value = depth;
       const old = mesh.material, parent = mesh.parent; mesh.material = it.mat;
       this.scene.children[0] = mesh; r.render(this.scene, cam); this.scene.children.length = 0;
@@ -467,6 +478,7 @@ export class TemporalAA {
         gl_FragColor = vec4( dec( mix( h, now, mix( uBlend.x, uBlend.y, clamp( speed / uBlend.z, 0.0, 1.0 ) ) ) ), 1.0 );
       }`, { tNow: { value: null }, tOld: { value: null }, tVel: { value: null }, tDepth: { value: null }, uTexel: { value: new THREE.Vector2(1 / w, 1 / h) }, uReset: { value: 1 }, uBlend: { value: this.blend } });
   }
+  setSize(w: number, h: number) { this.w = w; this.h = h; this.a.setSize(w, h); this.b.setSize(w, h); this.mat.uniforms.uTexel.value.set(1 / w, 1 / h); this.reset = true; }
   /** Before the main picture. Shadow and mirror cameras must never be jittered. */
   jitter(cam: THREE.PerspectiveCamera) {
     this.cleanProjection.copy(cam.projectionMatrix);

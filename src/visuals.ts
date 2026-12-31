@@ -9,3 +9,4 @@ export const VISUALS={
 /** debug views, chosen from the panel behind the backquote key */
 export const VIEWS=['Final','Lighting only','Surface colour','Normals','Roughness','Occlusion','Depth','Reflections only','Fog only'] as const;
 export const DBG=`if(uDbg>.5){vec3 q=gl_FragColor.rgb;if(uDbg<1.5)q=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02))*.4;else if(uDbg<2.5)q=diffuseColor.rgb;else if(uDbg<3.5)q=pow(normal*.5+.5,vec3(2.2));else if(uDbg<4.5)q=vec3(roughnessFactor*roughnessFactor);else if(uDbg>6.5&&uDbg<7.5)q=reflectedLight.directSpecular+reflectedLight.indirectSpecular;else if(uDbg>7.5)q=heightFog(vec3(0.),vWP);gl_FragColor=vec4(q,1.);}`;
+export const FX15={probes:true,localReflections:true,privateShadow:true,taa:true,skin:true,lens:true,clouds:true,faces:true,ocean:true,half:true,reduceFlash:false};
