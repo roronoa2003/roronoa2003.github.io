@@ -39,4 +39,4 @@ export const LEVELS:Level[]=[
  {name:'Olympian',react:7,block:.85,parry:.42,aggr:.96,combo:8,dmg:1.12,learn:1,special:.85,recover:.95,dodge:.42}];
 
 /** Gates of Heaven: length and the frames its blows land on */
-export const GATE_LEN=1470,GATE_BEATS=[804,834,864,894,924,954,1030,1084,1230,1300,1334];
+export const GATE_LEN=3934,GATE_BEATS=[1352,1436,1520,1604,1688,1772,2016,2383,2800,2866,3046,3456,3536];
