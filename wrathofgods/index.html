@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wrath of the Gods: play in your browser</title>
+<meta name="description" content="A 3D arena fighter with eight Roman gods. Play it in a computer browser with keyboard and mouse, or any controller.">
+<link rel="canonical" href="https://www.rohaniyer.com/wrathofgods/">
+<meta property="og:title" content="Wrath of the Gods"><meta property="og:description" content="Eight Roman gods, one ruined plaza. Play in your computer browser."><meta property="og:type" content="website"><meta property="og:url" content="https://www.rohaniyer.com/wrathofgods/"><meta property="og:image" content="https://www.rohaniyer.com/wrath-of-zeus/media/poster.jpg">
+<link rel="icon" href="/wrath-of-zeus/tex/icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./game.css?v=1.4">
+<style>.phone{position:fixed;inset:0;z-index:99;overflow:auto;display:grid;align-content:center;gap:18px;padding:28px;background:#14100c;color:#f3e6d0;font-size:18px;line-height:1.5}.phone h1{margin:0;font-size:34px;line-height:1.1}.phone p{margin:0;max-width:34em}.phone a,.phone button{justify-self:start;font:inherit;color:#14100c;background:#e88a3c;border:0;padding:12px 18px;text-decoration:none;cursor:pointer}.phone button{background:none;color:inherit;text-decoration:underline;padding:12px 0}</style>
+</head>
+<body>
+<canvas id="view" aria-label="Fight view"></canvas>
+<div id="hud" hidden></div>
+<main id="menu"></main>
+<div id="load"><h1>Wrath of the Gods</h1><p id="loadmsg">Opening the harbour</p><div class="bar"><i id="loadbar"></i></div></div>
+<noscript>Wrath of the Gods needs JavaScript and WebGL 2.</noscript>
+<script>
+(function(){
+  function play(){var s=document.createElement('script');s.type='module';s.src='./game.js?v=1.4';document.body.appendChild(s)}
+  // phones and tablets have no keys to fight with: say so before fetching about 100 MB
+  if(!matchMedia('(any-pointer: fine)').matches&&matchMedia('(pointer: coarse)').matches){
+    var d=document.createElement('div');d.className='phone';
+    d.innerHTML='<h1>Wrath of the Gods</h1><p>This game needs a computer with a keyboard and mouse, or a controller. Open this page on your Mac or PC to play.</p><a href="/wrath-of-zeus/">See the game and downloads</a><button type="button">I have a controller, load it (about 100 MB)</button>';
+    d.querySelector('button').onclick=function(){d.remove();play()};document.body.appendChild(d)
+  }else play()
+})();
+</script>
+</body>
+</html>
