@@ -7,3 +7,4 @@ desktop/build/
 desktop/out/
 desktop/zips/
 tools/trailer.run.mjs
+built/
