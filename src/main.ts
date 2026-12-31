@@ -18,7 +18,7 @@ import {beginUlt,runUlt,endUlt,UltCtx} from './ults';
 const $=<E extends HTMLElement=HTMLElement>(s:string,r:ParentNode=document)=>r.querySelector(s) as E;const qs=new URLSearchParams(location.search);
 type Mode='cpu'|'two'|'gauntlet'|'training';
 const handheld=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
-export const VERSION='1.3';const S={v:0,chosen:false,quality:3,auto:true,master:80,sfx:90,music:55,shake:100,fps:false,rate:0,fit:0,noWasm:qs.has('nowasm')};try{Object.assign(S,JSON.parse(localStorage.getItem('aftertide.set')??'{}'))}catch{}
+export const VERSION='1.4';const S={v:0,chosen:false,quality:3,auto:true,master:80,sfx:90,music:55,shake:100,fps:false,rate:0,fit:0,noWasm:qs.has('nowasm')};try{Object.assign(S,JSON.parse(localStorage.getItem('aftertide.set')??'{}'))}catch{}
 /* older versions lowered the quality on their own and remembered it: start again from the top */if(S.v<13){S.v=13;S.quality=3;S.fit=0;S.auto=true;S.chosen=false}
 if(qs.has('q'))S.quality=+qs.get('q')!;const save=()=>{try{localStorage.setItem('aftertide.set',JSON.stringify(S))}catch{}};
 const canvas=$<HTMLCanvasElement>('#view');const msg=(s:string,f?:number)=>{$('#loadmsg').textContent=s;if(f!==undefined)$('#loadbar').style.width=(f*100).toFixed(0)+'%'};
