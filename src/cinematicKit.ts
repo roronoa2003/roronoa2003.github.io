@@ -423,13 +423,15 @@ export class VelocityPass {
     const u = this.cameraMat.uniforms; u.tDepth.value = depth; u.uInv.value.copy(this.curVP).invert(); u.uJitter.value.copy(jitterUv);
     fs.draw(r, this.cameraMat, this.target);
     const t = r.getRenderTarget(), a = r.autoClear; r.autoClear = false; r.setRenderTarget(this.target); r.clearDepth();
+    const put: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];   // all in one go: starting a picture for each piece costs more than the piece
     for (const [mesh, it] of this.items) {
       if (!mesh.visible || !shown(mesh)) continue;
-      it.mat.uniforms.tDepth.value = depth;
-      const old = mesh.material, parent = mesh.parent; mesh.material = it.mat;
-      this.scene.children[0] = mesh; r.render(this.scene, cam); this.scene.children.length = 0;
-      mesh.material = old; mesh.parent = parent;
+      it.mat.uniforms.tDepth.value = depth; put.push([mesh, mesh.material]); mesh.material = it.mat;
     }
+    const all = new Set(put.map(q => q[0])), kids = put.map(q => q[0].children);
+    for (const [mesh] of put) if (mesh.children.length) mesh.children = [];   // a piece hung on another is in the list itself
+    (this.scene as any).children = [...all]; r.render(this.scene, cam); (this.scene as any).children = [];
+    put.forEach(([mesh, old], i) => { mesh.material = old; mesh.children = kids[i]; });
     r.setRenderTarget(t); r.autoClear = a;
   }
   /** Call once at the end of every DISPLAYED frame, after everything has been drawn. */

@@ -240,6 +240,8 @@ A 65.6 second staged ultimate at 60 steps a second. Every shot has a purpose and
 | A second after the largest blast | not measured again | 14.9 ms for the picture, about 17 to 18 ms with the game logic |
 | Hell altar | not measured again | about 10.6 ms at 100% |
 
+In real play on the same machine (window 802 x 820, paced by the screen): fights, the gate and hell hold 60 pictures a second. With six gods, the temple and the great blast on screen it is about 40 to 45, as in 1.4 (measured 38 to 50). There the processor is the limit (about 17 ms a picture for some 400 draw calls), not the graphics chip.
+
 60 fps needs 16.7 ms. Drawn at 1285 x 731 and rebuilt to 3024 x 1720. Version 1.4 took 14.3 and 16.6 ms for the first and third at 1512 x 860. The temporal step makes the smaller picture look cleaner than the larger one did; the new passes cost about 2 ms at equal size.
 
 ## 17. PROBLEMS ALREADY SOLVED: DO NOT BRING THEM BACK
