@@ -46,14 +46,22 @@ export class Cloth{
   for(let s=0;s<st;s++){for(let i=0;i<c;i++){this.pin(i,t);const k=i*3;p[k]=t.x;p[k+1]=t.y;p[k+2]=t.z}
    const dr=this.closed?.955:.975,gr=this.closed?19:13;for(let k=c*3;k<this.n*3;k+=3){const i=(k/3)%c,g=.6+.4*Math.sin(i*1.7+U_t.t*3.1+k*.01);for(let e=0;e<3;e++){const x=p[k+e];let v=(x-o[k+e])*dr;v=v>.12?.12:v<-.12?-.12:v;o[k+e]=x;const a=(e===1?-gr+wind.y*g*(this.closed?.35:1):(e===0?wind.x:wind.z)*g*(this.closed?.45:1));p[k+e]=x+v+a*h*h}}
    if(this.closed)for(let i=0;i<c;i++){let y=0;const b=i*3;for(let j=1;j<r;j++){y+=this.rowLen(j,i);const a=(j*c+i)*3,m=.075;p[a]+=(p[b]+this.od[i*2]*y*this.flare-p[a])*m;p[a+1]+=(p[b+1]-y*.95-p[a+1])*m;p[a+2]+=(p[b+2]+this.od[i*2+1]*y*this.flare-p[a+2])*m;const top=p[b+1]-y*.10;if(p[a+1]>top){p[a+1]=top;if(o[a+1]>top)o[a+1]=top}}}
-   for(let it=0;it<5;it++){for(let j=0;j<r;j++)for(let i=0;i<c;i++){const a=(j*c+i)*3;if(j){this.con(a-c*3,a,this.rowLen(j,i),j===1?0:.5,j===1?1:.5)}if(this.closed||i<c-1){if(j){const b=(j*c+(i+1)%c)*3;const wl=this.w[i]*(1+this.flare*j/r*2.2);this.con(a,b,wl,.5,.5)}}}
-    for(let k=c*3;k<this.n*3;k+=3)for(const q of caps)this.col(k,q,this.closed?((k/3)%c):-1)}
+   if(!this.rest.length)for(let j=0;j<r;j++)for(let i=0;i<c;i++){this.rest.push(this.rowLen(j,i));this.wide.push(this.w[i]*(1+this.flare*j/r*2.2))}
+   this.solve(caps);
    for(let k=c*3;k<this.n*3;k+=3)if(p[k+1]<ground+.02){p[k+1]=ground+.02;o[k]=p[k];o[k+2]=p[k+2]}}
-  for(let i=0;i<p.length;i++)if(!isFinite(p[i])){this.first=true;this.w=[];break}
-  this.geo.attributes.position.needsUpdate=true;this.geo.computeVertexNormals()}
- con(a:number,b:number,l:number,wa:number,wb:number){const p=this.p;const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6;const k=(d-l)/d;if(d<l&&wa===.5)return this.soft(a,b,x*k*.25,y*k*.25,z*k*.25);p[a]+=x*k*wa;p[a+1]+=y*k*wa;p[a+2]+=z*k*wa;p[b]-=x*k*wb;p[b+1]-=y*k*wb;p[b+2]-=z*k*wb}
- soft(a:number,b:number,x:number,y:number,z:number){const p=this.p,c=this.c*3;if(a>=c){p[a]+=x;p[a+1]+=y;p[a+2]+=z}if(b>=c){p[b]-=x;p[b+1]-=y;p[b+2]-=z}}
- col(k:number,q:Cap,ci=-1){const p=this.p,ax=q.b.x-q.a.x,ay=q.b.y-q.a.y,az=q.b.z-q.a.z,l=ax*ax+ay*ay+az*az||1;let t=((p[k]-q.a.x)*ax+(p[k+1]-q.a.y)*ay+(p[k+2]-q.a.z)*az)/l;t=t<0?0:t>1?1:t;const x=p[k]-q.a.x-ax*t,y=p[k+1]-q.a.y-ay*t,z=p[k+2]-q.a.z-az*t,d=Math.sqrt(x*x+y*y+z*z),r=q.r+((q.r2??q.r)-q.r)*t;if(d<r&&d>1e-5){let nx=x/d,ny=y/d,nz=z/d;if(ci>=0){const ox=this.od[ci*2],oz=this.od[ci*2+1];const g=nx*ox*.9+nz*oz*.9+ny*.43;if(g<.15){const f=.45-g;nx+=ox*.9*f*1.7;nz+=oz*.9*f*1.7;ny+=.43*f*1.7;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l}}p[k]=q.a.x+ax*t+nx*r;p[k+1]=q.a.y+ay*t+ny*r;p[k+2]=q.a.z+az*t+nz*r;const o=this.o;o[k]+=(p[k]-o[k])*.25;o[k+1]+=(p[k+1]-o[k+1])*.25;o[k+2]+=(p[k+2]-o[k+2])*.25}}
+  for(let i=0;i<p.length;i++)if(!isFinite(p[i])){this.first=true;this.w=[];this.rest=[];this.wide=[];break}
+  this.geo.attributes.position.needsUpdate=true;this.normals()}
+ rest:number[]=[];wide:number[]=[];iters=5;q=new Float64Array(8*9);
+ /** the constraint loop, on plain numbers: links down, links across, then out of the body */
+ solve(caps:Cap[]){const p=this.p,o=this.o,od=this.od,c=this.c,r=this.r,c3=c*3,n3=this.n*3,rest=this.rest,wide=this.wide,closed=this.closed,cc=closed?c:c-1;let Q=this.q;const nq=caps.length;if(Q.length<nq*9)Q=this.q=new Float64Array(nq*9);let bx0=1e9,by0=1e9,bz0=1e9,bx1=-1e9,by1=-1e9,bz1=-1e9;for(let k=0;k<n3;k+=3){const x=p[k],y=p[k+1],z=p[k+2];if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;if(z<bz0)bz0=z;if(z>bz1)bz1=z}
+  let m=0;for(let i=0;i<nq;i++){const q=caps[i],a=q.a,b=q.b,r2=q.r2??q.r,R=Math.max(q.r,r2)+.08;if(Math.min(a.x,b.x)-R>bx1||Math.max(a.x,b.x)+R<bx0||Math.min(a.y,b.y)-R>by1||Math.max(a.y,b.y)+R<by0||Math.min(a.z,b.z)-R>bz1||Math.max(a.z,b.z)+R<bz0)continue;const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;Q[m]=a.x;Q[m+1]=a.y;Q[m+2]=a.z;Q[m+3]=x;Q[m+4]=y;Q[m+5]=z;Q[m+6]=1/(x*x+y*y+z*z||1);Q[m+7]=q.r;Q[m+8]=r2-q.r;m+=9}
+  for(let it=0;it<this.iters;it++){
+   for(let j=1;j<r;j++){const row=j*c,first=j===1;for(let i=0;i<c;i++){const a=(row-c+i)*3,b=(row+i)*3;{const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],l=rest[row+i],d=Math.sqrt(x*x+y*y+z*z)||1e-6,k=(d-l)/d;if(first){p[b]-=x*k;p[b+1]-=y*k;p[b+2]-=z*k}else{const w=d<l?k*.25:k*.5,X=x*w,Y=y*w,Z=z*w;p[a]+=X;p[a+1]+=Y;p[a+2]+=Z;p[b]-=X;p[b+1]-=Y;p[b+2]-=Z}}
+     if(i<cc){const e=(row+(i+1===c?0:i+1))*3,x=p[e]-p[b],y=p[e+1]-p[b+1],z=p[e+2]-p[b+2],l=wide[row+i],d=Math.sqrt(x*x+y*y+z*z)||1e-6,w=(d-l)/d*(d<l?.25:.5),X=x*w,Y=y*w,Z=z*w;p[b]+=X;p[b+1]+=Y;p[b+2]+=Z;p[e]-=X;p[e+1]-=Y;p[e+2]-=Z}}}
+   for(let h=0;h<m;h+=9){const ax=Q[h],ay=Q[h+1],az=Q[h+2],dx=Q[h+3],dy=Q[h+4],dz=Q[h+5],il=Q[h+6],r0=Q[h+7],dr=Q[h+8];for(let k=c3,ci=0;k<n3;k+=3,ci=ci+1===c?0:ci+1){const px=p[k]-ax,py=p[k+1]-ay,pz=p[k+2]-az;let t=(px*dx+py*dy+pz*dz)*il;t=t<0?0:t>1?1:t;const x=px-dx*t,y=py-dy*t,z=pz-dz*t,R=r0+dr*t,d2=x*x+y*y+z*z;if(d2>=R*R||d2<1e-10)continue;const d=Math.sqrt(d2);let nx=x/d,ny=y/d,nz=z/d;if(closed){const ox=od[ci*2],oz=od[ci*2+1],g=nx*ox*.9+nz*oz*.9+ny*.43;if(g<.15){const f=(.45-g)*1.7;nx+=ox*.9*f;nz+=oz*.9*f;ny+=.43*f;const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l}}
+     const X=ax+dx*t+nx*R,Y=ay+dy*t+ny*R,Z=az+dz*t+nz*R;p[k]=X;p[k+1]=Y;p[k+2]=Z;o[k]+=(X-o[k])*.25;o[k+1]+=(Y-o[k+1])*.25;o[k+2]+=(Z-o[k+2])*.25}}}}
+ /** normals straight from the grid's neighbours */
+ normals(){const p=this.p,N=this.nor,c=this.c,r=this.r,cl=this.closed;for(let j=0;j<r;j++){const u=(j?j-1:0)*c,d=(j<r-1?j+1:j)*c,row=j*c;for(let i=0;i<c;i++){const l=i?i-1:cl?c-1:0,e=i<c-1?i+1:cl?0:i,A=(u+i)*3,B=(d+i)*3,L=(row+l)*3,E=(row+e)*3,ax=p[B]-p[A],ay=p[B+1]-p[A+1],az=p[B+2]-p[A+2],bx=p[E]-p[L],by=p[E+1]-p[L+1],bz=p[E+2]-p[L+2];const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,q=1/(Math.sqrt(x*x+y*y+z*z)||1),k=(row+i)*3;N[k]=x*q;N[k+1]=y*q;N[k+2]=z*q}}this.geo.attributes.normal.needsUpdate=true}
 }
 export const U_t={t:0};
 

@@ -5,13 +5,13 @@ import {U,patch} from './gfx';
 export const FT:Record<string,{value:T.Texture|null}>={noise:{value:null},mask:{value:null},rune:{value:null},moonC:{value:null},moonN:{value:null},rockC:{value:null},rockN:{value:null}};
 export const SHAPES=new Map<string,T.BufferGeometry>();
 export const shape=(n:string)=>SHAPES.get(n)!;
-const TRI=`uniform sampler2D tNz,tRc,tRn;varying vec3 vO,vNo;vec3 tw;vec3 t3(sampler2D t,vec3 p){return texture2D(t,p.zy).rgb*tw.x+texture2D(t,p.xz).rgb*tw.y+texture2D(t,p.xy).rgb*tw.z;}`;
+const TRI=`uniform sampler2D tNz,tRc,tRn;varying vec3 vO,vNo;vec3 tw;vec3 t3(sampler2D t,vec3 p){vec3 x=dFdx(p),y=dFdy(p),c=vec3(0.);if(tw.x>0.)c+=textureGrad(t,p.zy,x.zy,y.zy).rgb*tw.x;if(tw.y>0.)c+=textureGrad(t,p.xz,x.xz,y.xz).rgb*tw.y;if(tw.z>0.)c+=textureGrad(t,p.xy,x.xy,y.xy).rgb*tw.z;return c;}`;
 const VH='varying vec3 vO,vNo;',VB='vO=position;vNo=normal;';
 const BUMP=(k:string)=>`{vec3 up=abs(normal.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.);vec3 tx=normalize(cross(up,normal)),ty=cross(normal,tx);normal=normalize(tx*nQ.x*${k}+ty*nQ.y*${k}+normal);}`;
 /** scanned rock split by glowing seams; `heat` 0 is cold stone, 1 is fresh from the forge */
 export function rockMat(col:number,o:{heat?:number;scale?:number;seam?:number;dark?:number;metal?:number}={}){const u={tNz:FT.noise,tRc:FT.rockC,tRn:FT.rockN,uHeat:{value:o.heat??0},uHot:{value:new T.Color(col)},uSc:{value:o.scale??1},uSeam:{value:o.seam??1},uDk:{value:o.dark??1}};
  const m=patch(new T.MeshStandardMaterial({roughness:.9,metalness:o.metal??0}),{key:'fxrock',u,vHead:VH,v:VB,fHead:TRI+'uniform float uHeat,uSc,uSeam,uDk;uniform vec3 uHot;vec3 nQ;float sm_,ht_;',
-  map:`{tw=pow(abs(normalize(vNo)),vec3(4.));tw/=tw.x+tw.y+tw.z;vec3 p=vO*uSc;vec3 a=t3(tRc,p*.55),b=t3(tRc,p*1.9+.3);vec3 n=t3(tNz,p*.34),n2=t3(tNz,p*1.25+.4);nQ=t3(tRn,p*.55)*2.-1.;nQ+=(t3(tRn,p*1.9+.3)*2.-1.)*.7;sm_=smoothstep(.085,.0,n.b+(n2.r-.5)*.12)*uSeam;sm_=max(sm_,smoothstep(.055,.0,n2.b)*.5*uSeam*smoothstep(.35,.7,n.r));ht_=smoothstep(.62,.30,n.r+n2.r*.25);
+  map:`{tw=pow(abs(normalize(vNo)),vec3(4.));tw/=tw.x+tw.y+tw.z;tw=max(tw-.04,0.);tw/=tw.x+tw.y+tw.z;vec3 p=vO*uSc;vec3 a=t3(tRc,p*.55),b=t3(tRc,p*1.9+.3);vec3 n=t3(tNz,p*.34),n2=t3(tNz,p*1.25+.4);nQ=t3(tRn,p*.55)*2.-1.;nQ+=(t3(tRn,p*1.9+.3)*2.-1.)*.7;sm_=smoothstep(.085,.0,n.b+(n2.r-.5)*.12)*uSeam;sm_=max(sm_,smoothstep(.055,.0,n2.b)*.5*uSeam*smoothstep(.35,.7,n.r));ht_=smoothstep(.62,.30,n.r+n2.r*.25);
    vec3 c=a*mix(vec3(1.),b/max(dot(b,vec3(.333)),.05),.5)*(.75+.6*n.r)*uDk;c*=1.-.65*sm_;diffuseColor.rgb=c;nQ.xy*=1.-sm_*.5;}`,
   normal:BUMP('1.15'),rough:'roughnessFactor=clamp(.62+.35*nQ.z*.0+.3*(1.-metalness)-.25*metalness,.25,1.);',
   emissive:`{float pl=.75+.25*sin(uTime*3.+vO.y*2.+vO.x*3.);vec3 hot=mix(uHot,vec3(1.,.66,.24),smoothstep(.72,1.,sm_));totalEmissiveRadiance+=hot*uHeat*(sm_*sm_*5.2*pl+ht_*.22*uHeat+pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*.5*uHeat);}`});(m as any).un=u;return m}
@@ -30,7 +30,7 @@ export function waterMat(bend=0,o:{a?:number;deep?:number;lit?:number}={}){const
 /** dead flesh over old stone, lit from inside along its veins, crumbling away where it leaves the ground */
 export function graveMat(col:number){const u={tNz:FT.noise,tRc:FT.rockC,tRn:FT.rockN,uHot:{value:new T.Color(col)},uK:{value:1},uGy:{value:0}};
  const m=patch(new T.MeshStandardMaterial({roughness:.6,metalness:0}),{key:'fxgrave',u,vHead:VH,v:VB,fHead:TRI+'uniform vec3 uHot;uniform float uK,uGy;vec3 nQ;float ve;',
-  map:`{tw=pow(abs(normalize(vNo)),vec3(4.));tw/=tw.x+tw.y+tw.z;vec3 p=vO*1.2;vec3 a=t3(tRc,p*1.1),n=t3(tNz,p*.42),n2=t3(tNz,p*1.6);nQ=(t3(tRn,p*1.3)*2.-1.)*1.1;ve=smoothstep(.36,.80,n.g)+smoothstep(.10,.01,n2.b)*.45;diffuseColor.rgb=mix(vec3(.050,.042,.062),a*vec3(.30,.27,.36),.55+.3*n.r)*(1.-.4*min(ve,1.));float cut=(vWP.y-uGy)*1.7+(n2.r-.5)*.9-(1.-uK)*4.;if(cut<0.)discard;ve+=smoothstep(.30,.0,cut)*1.6;}`,
+  map:`{tw=pow(abs(normalize(vNo)),vec3(4.));tw/=tw.x+tw.y+tw.z;tw=max(tw-.04,0.);tw/=tw.x+tw.y+tw.z;vec3 p=vO*1.2;vec3 a=t3(tRc,p*1.1),n=t3(tNz,p*.42),n2=t3(tNz,p*1.6);nQ=(t3(tRn,p*1.3)*2.-1.)*1.1;ve=smoothstep(.36,.80,n.g)+smoothstep(.10,.01,n2.b)*.45;diffuseColor.rgb=mix(vec3(.050,.042,.062),a*vec3(.30,.27,.36),.55+.3*n.r)*(1.-.4*min(ve,1.));float cut=(vWP.y-uGy)*1.7+(n2.r-.5)*.9-(1.-uK)*4.;if(cut<0.)discard;ve+=smoothstep(.30,.0,cut)*1.6;}`,
   normal:BUMP('.9'),rough:'roughnessFactor=.42+.4*nQ.z*.3;',emissive:`{float fr=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6);totalEmissiveRadiance+=uHot*(ve*ve*1.9*(.7+.3*sin(uTime*2.6+vO.y*6.))+fr*.75);}`});(m as any).un=u;return m}
 /** wet overlapping scales */
 export function hideMat(col:number){const u={tNz:FT.noise,uHot:{value:new T.Color(col)},uSl:U.uSunCol};
