@@ -1,0 +1,1 @@
+cd /home/claude/bench; cp /home/claude/aftertide/dist/game.js /home/claude/aftertide/dist/game.css .; git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Temporary speed test"; git push -fq origin perf-scratch; git rev-parse HEAD
